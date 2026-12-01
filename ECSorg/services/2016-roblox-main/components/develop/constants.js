@@ -2,6 +2,7 @@ import React from "react";
 import Ads from "./components/subPages/ads";
 import Clothing from "./components/subPages/clothing";
 import GamesSubPage from "./components/subPages/games";
+import GameAssets from "./components/subPages/gameAssets";
 
 const developerPages = [
   {
@@ -38,13 +39,13 @@ const developerPages = [
     id: 21,
     name: 'Badges',
     url: '/develop?View=21',
-    disabled: true,
+    element: props => <GameAssets {...props} assetType={21} />,
   },
   {
-    id: 100,
+    id: 34,
     name: 'Passes',
-    url: '/develop?View=100',
-    disabled: true,
+    url: '/develop?View=34',
+    element: props => <GameAssets {...props} assetType={34} />,
   },
   {
     id: 3,

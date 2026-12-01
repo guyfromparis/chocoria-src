@@ -9,7 +9,7 @@ const useStyles = createUseStyles({
     paddingLeft: '0',
   },
   linkEntry: {
-    color: 'white',
+    color: '#51283b',
     fontWeight: 400,
     marginBottom: 0,
     paddingBottom: 0,
@@ -20,7 +20,7 @@ const useStyles = createUseStyles({
     padding: '4px 8px',
     transition: 'none',
     '&:hover': {
-      color: 'white',
+      color: '#51283b',
       background: 'rgba(25,25,25,0.1)',
       cursor: 'pointer',
       borderRadius: '4px',

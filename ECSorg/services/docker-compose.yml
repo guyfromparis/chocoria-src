@@ -66,7 +66,7 @@ services:
       Frontend__ProxyHost: frontend
       Postgres: Host=postgres;Database=${POSTGRES_DB:-roblox};Username=${POSTGRES_USER:-roblox};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env};Maximum Pool Size=20
       Redis: redis:6379
-      BaseUrl: ${FRONTEND_BASE_URL:-http://roblox.localhost:8080}
+      BaseUrl: ${STUDIO_BASE_URL:-http://127.0.0.1:5000}
       Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-http://roblox.localhost:8080}
       Development__AutoApproveApplications: ${LOCAL_AUTO_APPROVE_APPLICATIONS:-true}
       Development__AllowDirectSignup: ${LOCAL_DIRECT_SIGNUP:-true}

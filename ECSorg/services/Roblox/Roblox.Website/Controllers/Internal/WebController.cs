@@ -608,12 +608,16 @@ public class WebController : ControllerBase
 
         try
         {
-            var fs = request.file.OpenReadStream();
+            await using var fs = request.file.OpenReadStream();
             if (!await services.assets.ValidateAssetFile(fs, Models.Assets.Type.Place))
                 throw new RobloxException(400, 0, "The asset file doesn't look correct. Please try again.");
             fs.Position = 0;
 
-            await services.assets.CreateAssetVersion(request.assetId, safeUserSession.userId, fs);
+            await using var convertedPlace = await services.assets.ConvertRobloxPlace(fs);
+            if (convertedPlace.CanSeek)
+                convertedPlace.Position = 0;
+
+            await services.assets.CreateAssetVersion(request.assetId, safeUserSession.userId, convertedPlace);
             // Render in the background
             services.assets.RenderAsset(request.assetId, info.assetType);
         }

@@ -46,6 +46,64 @@ public class GamesControllerV1 : ControllerBase
         };
     }
 
+    [HttpGet("universes/{universeId:long}/creator-assets")]
+    public async Task<dynamic> GetUniverseCreatorAssets(long universeId, Type assetType)
+    {
+        if (assetType is not (Type.Badge or Type.GamePass))
+            throw new BadRequestException();
+
+        await GetEditableUniverse(universeId);
+        return new
+        {
+            data = await services.games.GetUniverseCreatorAssets(universeId, assetType, includeUnapproved: true),
+        };
+    }
+
+    [HttpPost("universes/{universeId:long}/creator-assets")]
+    public async Task<dynamic> CreateUniverseCreatorAsset(long universeId,
+        [Required, FromForm] CreateUniverseCreatorAssetRequest request)
+    {
+        FeatureFlags.FeatureCheck(FeatureFlag.UploadContentEnabled);
+        if (request.assetType is not (Type.Badge or Type.GamePass))
+            throw new BadRequestException();
+        if (request.file == null || request.file.Length is <= 0 or > 10 * 1024 * 1024)
+            throw new BadRequestException(0, "The image must be smaller than 10 MB.");
+        if (request.assetType == Type.Badge && request.priceInRobux != null)
+            throw new BadRequestException(0, "Badges cannot be sold.");
+        if (request.priceInRobux is < 2 or > 1000000)
+            throw new BadRequestException(0, "Pass prices must be between 2 and 1,000,000 Robux.");
+
+        var universe = await GetEditableUniverse(universeId);
+        await using var stream = request.file.OpenReadStream();
+        if (await services.assets.ValidateImage(stream) == null)
+            throw new BadRequestException(0, "Upload a PNG or JPEG image.");
+
+        stream.Position = 0;
+        var asset = await services.assets.CreateAsset(request.name, request.description,
+            safeUserSession.userId, universe.creatorType, universe.creatorId, stream, request.assetType,
+            Roblox.Models.Assets.Genre.All, Roblox.Models.Assets.ModerationStatus.AwaitingApproval,
+            disableRender: true);
+        await services.games.AddUniverseCreatorAsset(universeId, asset.assetId);
+
+        var version = await services.assets.GetLatestAssetVersion(asset.assetId);
+        var thumbnailKey = version.contentUrl ??
+                           throw new InvalidOperationException("Created game asset has no image content.");
+        await services.assets.InsertOrReplaceThumbnail(asset.assetId, version.assetVersionId, thumbnailKey,
+            Roblox.Models.Assets.ModerationStatus.AwaitingApproval);
+
+        if (request.priceInRobux != null)
+        {
+            await services.assets.SetItemPrice(asset.assetId, request.priceInRobux, null);
+            await services.assets.UpdateAssetMarketInfo(asset.assetId, true, false, false, null, null);
+        }
+
+        return new
+        {
+            assetId = asset.assetId,
+            moderationStatus = asset.moderationStatus,
+        };
+    }
+
     [HttpGet("games/sorts")]
     public async Task<dynamic> GetGameSorts(string? gameSortsContext)
     {
@@ -266,4 +324,13 @@ public class GamesControllerV1 : ControllerBase
         var uni = (await services.games.MultiGetUniverseInfo(new[] {universeId})).FirstOrDefault();
         await services.assets.VoteOnAsset(uni.rootPlaceId, safeUserSession.userId, request.vote);
     }
+}
+
+public class CreateUniverseCreatorAssetRequest
+{
+    public string name { get; set; } = string.Empty;
+    public string? description { get; set; }
+    public Type assetType { get; set; }
+    public int? priceInRobux { get; set; }
+    public IFormFile file { get; set; } = null!;
 }

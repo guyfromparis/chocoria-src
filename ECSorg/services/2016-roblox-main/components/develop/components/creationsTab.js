@@ -38,6 +38,7 @@ const CreationsTab = props => {
       {selected.element({
         isGroupTab: props.isGroupTab,
         groupId: props.groupId,
+        selectedPlaceId: props.selectedPlaceId,
       })}
     </div>
   </div>

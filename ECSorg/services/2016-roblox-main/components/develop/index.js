@@ -68,11 +68,11 @@ const Develop = props => {
     let defaultOpts = [
       {
         name: 'My Creations',
-        element: <CreationsTab id={props.id} />,
+        element: <CreationsTab id={props.id} selectedPlaceId={props.selectedPlaceId} />,
       },
       {
         name: 'Group Creations',
-        element: <CreationsTab id={props.id} group={true} groupId={groupId} groups={groups} setGroupId={setGroupId} />,
+        element: <CreationsTab id={props.id} selectedPlaceId={props.selectedPlaceId} group={true} groupId={groupId} groups={groups} setGroupId={setGroupId} />,
       },
       {
         name: 'Library',

@@ -13,7 +13,7 @@ const useNavSideBarStyles = createUseStyles({
   },
   card: {
     width: '175px',
-    background: '#f2f2f2',
+    background: '#f7c8dc',
     height: '100vh',
     paddingLeft: '10px',
     paddingRight: '10px',
@@ -26,7 +26,7 @@ const useNavSideBarStyles = createUseStyles({
     color: '#1e1e1f',
   },
   divider: {
-    borderBottom: '2px solid #c3c3c3',
+    borderBottom: '2px solid #e8a9c2',
     height: '2px',
     width: '100%',
   },

@@ -28,7 +28,7 @@ const main = () => {
           settingsPageThemeSelectorEnabled: true,
           tradeWindowInventoryCollectibleLimit: 10,
           moneyPagePromotionTabVisible: true,
-          gameGenreFilterMethod: 'keyword',
+          gameGenreFilterMethod: 'default',
           gameGenreFilterSupported: true,
           avatarPageOutfitCreatedAtAvailable: false,
           catalogDetailsPageOwnersTabEnabled: false,

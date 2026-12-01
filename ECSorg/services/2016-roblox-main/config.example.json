@@ -14,7 +14,7 @@
         "catalogDetailsPageResellerLimit": 10,
         "avatarPageInventoryLimit": 10,
         "settingsPageThemeSelectorEnabled": true,
-        "gameGenreFilterMethod": "keyword",
+        "gameGenreFilterMethod": "default",
         "gameGenreFilterSupported": true
       },
       "baseUrl": "https://www.roblox.com",

@@ -96,7 +96,6 @@ const GamesPageStore = createContainer(() => {
     iconsRef.current = newIcons;
   }
   const [genreFilter, setGenreFilter] = useState(null);
-  const genreFilterMethod = getFlag('gameGenreFilterMethod', 'default'); // default = genre query param, keyword = add to search keyword
 
   const loadIcons = (pendingIconUniverseIds) => {
     let split = chunk(pendingIconUniverseIds, 100);
@@ -169,7 +168,7 @@ const GamesPageStore = createContainer(() => {
     } else {
       getGameList({
         sortToken: '',
-        keyword: genreFilterMethod === 'keyword' ? genreFilter : '',
+        keyword: '',
         limit: 100,
         genre: selectorSorts.find(v => v.value === genreFilter).id,
       }).then(newGames => {

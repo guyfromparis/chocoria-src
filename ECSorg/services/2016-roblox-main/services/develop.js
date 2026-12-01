@@ -61,6 +61,23 @@ export const setAssetPrice = async ({assetId, priceInRobux, priceInTickets}) => 
   return await request('POST', getFullUrl('itemconfiguration', `/v1/assets/${assetId}/update-price`), obj);
 }
 
+export const getUniverseCreatorAssets = async ({universeId, assetType}) => {
+  const result = await request('GET', getFullUrl('games', `/v1/universes/${universeId}/creator-assets?assetType=${assetType}`));
+  return result.data.data;
+}
+
+export const createUniverseCreatorAsset = async ({universeId, assetType, name, description, file, priceInRobux}) => {
+  const formData = new FormData();
+  formData.append('assetType', assetType);
+  formData.append('name', name);
+  formData.append('description', description);
+  formData.append('file', file);
+  if (priceInRobux !== null && priceInRobux !== undefined && priceInRobux !== '') {
+    formData.append('priceInRobux', priceInRobux);
+  }
+  return await request('POST', getFullUrl('games', `/v1/universes/${universeId}/creator-assets`), formData);
+}
+
 export const getAllGenres = async () => {
   return (await request('GET', getFullUrl('develop', '/v1/assets/genres'))).data.data;
 }

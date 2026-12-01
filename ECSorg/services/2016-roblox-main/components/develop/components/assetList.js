@@ -59,7 +59,7 @@ const AssetEntry = props => {
     },
     isPlace && {
       name: 'Create Pass',
-      url: `/develop?selectedplaceId=${props.assetId}&View=34`,
+      url: `/develop?selectedPlaceId=${props.assetId}&View=34`,
     },
     isPlace && {
       name: 'Developer Stats',

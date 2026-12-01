@@ -5,6 +5,12 @@ RUN npm ci
 
 FROM dependencies AS build
 COPY 2016-roblox-main/ ./
+COPY Roblox/index.html ./public/index.html
+COPY ["Roblox/  ImageTwo.png", "./public/ImageTwo.png"]
+COPY Roblox/ImageThree.png ./public/ImageThree.png
+COPY Roblox/ImageOne.png ./public/ImageOne.png
+COPY Roblox/about.png ./public/about.png
+COPY Roblox/platforms.png ./public/platforms.png
 COPY 2016-roblox-main/config.example.json ./config.json
 ARG INTERNAL_API_BASE_URL=http://website:5000
 RUN INTERNAL_API_BASE_URL="$INTERNAL_API_BASE_URL" node -e "const fs=require('fs'); const p='config.json'; const config=JSON.parse(fs.readFileSync(p)); config.serverRuntimeConfig.backend.baseUrl=process.env.INTERNAL_API_BASE_URL; config.publicRuntimeConfig.backend.baseUrl=''; config.publicRuntimeConfig.backend.apiFormat='/apisite/{0}{1}'; config.publicRuntimeConfig.backend.withCredentials=true; fs.writeFileSync(p, JSON.stringify(config));"

@@ -7,7 +7,7 @@ import {useRouter} from "next/dist/client/router";
 
 const useLoginAreaStyles = createUseStyles({
   text: {
-    color: 'white',
+    color: '#51283b',
     fontWeight: 400,
     fontSize: '16px',
     borderBottom: 0,
@@ -17,11 +17,11 @@ const useLoginAreaStyles = createUseStyles({
     whiteSpace: 'nowrap',
   },
   link: {
-    color: 'white',
+    color: '#51283b',
     textDecoration: 'none',
     padding: '4px 8px',
     '&:hover': {
-      color: 'white',
+      color: '#51283b',
       background: 'rgba(25,25,25,0.1)',
       cursor: 'pointer',
       borderRadius: '4px',
@@ -39,7 +39,7 @@ const LoginArea = props => {
       <div className='row'>
         <div className='col-6'>
           <p className={s.text}>
-            <a className={s.link} >
+            <a className={s.link} href='/index.html'>
               Sign Up
             </a>
           </p>

@@ -37,6 +37,29 @@ public class GamesService : ServiceBase, IService
             throw new RobloxException(400, 0, "Invalid place ID");
         return arr[0].universeId;
     }
+
+    public async Task<IEnumerable<dynamic>> GetUniverseCreatorAssets(long universeId, Type assetType,
+        bool includeUnapproved = false)
+    {
+        return await db.QueryAsync(
+            "SELECT asset.id AS assetId, asset.name, asset.description, asset.asset_type AS assetType, asset.is_for_sale AS isForSale, asset.price_robux AS price, asset.moderation_status AS moderationStatus FROM universe_asset INNER JOIN asset ON asset.id = universe_asset.asset_id WHERE universe_asset.universe_id = :universe_id AND asset.asset_type = :asset_type AND (:include_unapproved OR asset.moderation_status = :approved_status) ORDER BY asset.id DESC",
+            new
+            {
+                universe_id = universeId,
+                asset_type = (int)assetType,
+                include_unapproved = includeUnapproved,
+                approved_status = ModerationStatus.ReviewApproved,
+            });
+    }
+
+    public async Task AddUniverseCreatorAsset(long universeId, long assetId)
+    {
+        await InsertAsync("universe_asset", new
+        {
+            universe_id = universeId,
+            asset_id = assetId,
+        });
+    }
     
     public async Task<IEnumerable<MultiGetUniverseEntry>> MultiGetUniverseInfo(IEnumerable<long> universeIds)
     {

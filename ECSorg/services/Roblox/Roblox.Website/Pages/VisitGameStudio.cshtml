@@ -16,8 +16,9 @@ end
 
 ifSeleniumThenSetCookie("SeleniumTest1", "Inside the visit lua script")
 
-pcall(function() game:SetPlaceID(0) end)
-pcall(function() game:SetUniverseId(0) end)
+local placeId = @Model.placeId
+pcall(function() game:SetPlaceID(@Model.placeId) end)
+pcall(function() game:SetUniverseId(@Model.universeId) end)
 
 visit = game:GetService("Visit")
 
@@ -49,7 +50,7 @@ pcall(function() game:GetService("GamePassService"):SetPlayerHasPassUrl("@Config
 pcall(function() game:GetService("MarketplaceService"):SetProductInfoUrl("@Configuration.BaseUrl/marketplace/productinfo?assetId=%d") end)
 pcall(function() game:GetService("MarketplaceService"):SetDevProductInfoUrl("@Configuration.BaseUrl/marketplace/productDetails?productId=%d") end)
 pcall(function() game:GetService("MarketplaceService"):SetPlayerOwnsAssetUrl("@Configuration.BaseUrl/ownership/hasasset?userId=%d&assetId=%d") end)
-pcall(function() game:SetCreatorID(0, Enum.CreatorType.User) end)
+pcall(function() game:SetCreatorID(@Model.creatorId, Enum.CreatorType.@Model.creatorTypeName) end)
 
 ifSeleniumThenSetCookie("SeleniumTest3", "Set creator ID")
 
@@ -95,9 +96,17 @@ function doVisit()
 	else
 		if false then
 			game:Load("")
-			pcall(function() visit:SetUploadUrl("") end)
+			pcall(function() visit:SetUploadUrl("@Configuration.BaseUrl/Data/Upload.ashx?assetid=@Model.placeId") end)
 		else
-			pcall(function() visit:SetUploadUrl("") end)
+			pcall(function() visit:SetUploadUrl("@Configuration.BaseUrl/Data/Upload.ashx?assetid=@Model.placeId") end)
+		end
+	end
+
+	if placeId > 0 then
+		success, err = pcall(function() game:Load("@Configuration.BaseUrl/Asset/?id=@Model.placeId") end)
+		if not success then
+			message.Text = "Could not load place"
+			return
 		end
 	end
 
@@ -113,7 +122,7 @@ function doVisit()
 	else
 		player = game:GetService("Players"):CreateLocalPlayer(0)
 	end
-	player.CharacterAppearance = "@Configuration.BaseUrl/Asset/CharacterFetch.ashx?userId=1&placeId=0"
+	player.CharacterAppearance = "@Configuration.BaseUrl/Asset/CharacterFetch.ashx?userId=@Model.userId&placeId=@Model.placeId"
 	local propExists, canAutoLoadChar = false
 	propExists = pcall(function()  canAutoLoadChar = game.Players.CharacterAutoLoads end)
 
@@ -156,7 +165,7 @@ else
 	print(err)
 	if not inStudio then
 		if false then
-			pcall(function() visit:SetUploadUrl("") end)
+			pcall(function() visit:SetUploadUrl("@Configuration.BaseUrl/Data/Upload.ashx?assetid=@Model.placeId") end)
 		end
 	end
 	wait(5)

@@ -281,7 +281,10 @@ public class Signup : RobloxPageModel
         });
         HttpContext.Response.Cookies.Append(Middleware.SessionMiddleware.CookieName, sessionCookie, new CookieOptions()
         {
-            Secure = true,
+            Secure = Request.IsHttps || !string.Equals(
+                Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                "Development",
+                StringComparison.OrdinalIgnoreCase),
             Expires = DateTimeOffset.Now.Add(TimeSpan.FromDays(364)),
             IsEssential = true,
             Path = "/",
@@ -289,7 +292,7 @@ public class Signup : RobloxPageModel
         });
         if (method == SignupMethod.Direct)
         {
-            return Redirect("/");
+            return Redirect("/home");
         }
 
         return Redirect("/home");

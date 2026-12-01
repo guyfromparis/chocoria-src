@@ -1,12 +1,11 @@
-
 <html><!--<![endif]--><head data-machine-id="WEB565"><style type="text/css">@charset "UTF-8";[ng\:cloak],[ng-cloak],[data-ng-cloak],[x-ng-cloak],.ng-cloak,.x-ng-cloak,.ng-hide:not(.ng-hide-animate){display:none !important;}ng\:form{display:block;}.ng-animate-shim{visibility:hidden;}.ng-anchor{position:absolute;}</style>
     <!-- MachineID: WEB565 -->
-    <title>Brave16</title>
+    <title>Sakura</title>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,requiresActiveX=true">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="Brave16 Corporation">
-<meta name="description" content="Brave16 is the world's largest social platform for play. We help power the imaginations of people around the world.">
+<meta name="author" content="Roblox Corporation">
+<meta name="description" content="Roblox is the world's largest social platform for play. We help power the imaginations of people around the world.">
 <meta name="keywords" content="free games, online games, building games, virtual worlds, free mmo, gaming cloud, physics engine">
 <meta name="apple-itunes-app" content="app-id=431946152">
 <meta name="google-site-verification" content="KjufnQUaDv5nXJogvDMey4G-Kb7ceUVxTdzcMaP9pCY">
@@ -236,7 +235,16 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
 
 
 <style type="text/css">
+    .navbar-landing {
+        background-color: #f7c8dc !important;
+        border-bottom: 1px solid #e8a9c2;
+    }
+    .navbar-landing a,
+    .navbar-landing .navbar-toggle {
+        color: #51283b !important;
+    }
     #RollerContainer {
+        position: relative;
         background-image: url('https://images.rbxcdn.com/e942d5c326e104bddf1d2c8ce3e0e9a7.png');
         background-repeat: no-repeat;
         background-size: cover;
@@ -245,6 +253,16 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         display: flex;
         flex-direction: column;
         align-items: center;
+        width: 100%;
+    }
+    @media (min-width: 992px) {
+        #LogoAndSlogan {
+            transform: translate(12px, 8px);
+        }
+    }
+    #MainLogo {
+        width: 100%;
+        text-align: center;
     }
     #MainLogo #MainLogoImage {
         display: block;
@@ -254,19 +272,8 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         margin: 0 auto;
     }
     #MainLogo #MainLogoTagline {
-        display: table;
-        clear: both;
-        margin: -8px auto 0;
-    }
-    #WhatsRobloxContainer {
-        background: url("/about.png") center center / cover no-repeat;
-    }
-    #InnerWhatsRobloxContainer1 {
-        background-image: none;
-        background-color: transparent;
-    }
-    #WhatIsRobloxTextBg {
-        background: transparent;
+        margin: -8px 0 0;
+        text-align: center;
     }
     .navbar-landing .navbar-brand {
         position: relative;
@@ -281,6 +288,60 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         height: auto;
         display: block;
     }
+    #WhatsRobloxContainer {
+        background: none;
+    }
+    #InnerWhatsRobloxContainer1 {
+        background: url('/about.png') 20% center / cover no-repeat;
+    }
+    #WhatIsRobloxTextBg {
+        background: transparent;
+    }
+    .platforms-image {
+        display: block;
+        width: min(100%, 1200px);
+        height: auto;
+        margin: 0 auto;
+    }
+    .game-image-1,
+    .game-image-2,
+    .game-image-3 {
+        background-image: url('/about.png');
+        background-size: cover;
+    }
+    .game-image-1 {
+        background-image: url('/ImageTwo.png');
+        background-position: left center;
+    }
+    .game-image-2 {
+        background-image: url('/ImageThree.png');
+        background-position: center center;
+    }
+    .game-image-3 {
+        background-image: url('/ImageOne.png');
+        background-position: right center;
+    }
+    .rbx-select-group .rbx-select {
+        -webkit-appearance: menulist !important;
+        appearance: auto !important;
+        background-image: none !important;
+    }
+    #game-credits {
+        position: absolute;
+        bottom: 24px;
+        left: clamp(16px, 19.5%, 360px);
+        color: #fff;
+        font-size: 18px;
+        line-height: 1.2;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+    @media (max-width: 767px) {
+        #game-credits {
+            left: 16px;
+            bottom: 16px;
+            font-size: 14px;
+        }
+    }
 </style>
 
 <div class="navbar navbar-landing navbar-fixed-top" role="navigation">
@@ -291,7 +352,7 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
                     Log In
                 </button>
                 <div class="navbar-brand hidden-xs">
-                    <img alt="Roblox Logo" class="robloxLogo" src="/brave16.png">
+                    <img alt="Sakura Logo" class="robloxLogo" src="/img/logo_R.svg">
                 </div>
                 <ul id="TopLeftNavLinks" class="nav navbar-nav">
                     <li id="PlayLink" class="pull-left"><a href="#RollerContainer" onclick="return scrollTo(1, '#RollerContainer');">Play</a></li>
@@ -302,70 +363,25 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
             </div>
             
 
-<div class="collapse navbar-collapse col-sm-6 ng-scope" id="LandingNavbar">
-    <form id="LogInForm" class="navbar-form form-inline navbar-right" role="form">
-        <div class="form-group">
-            <input id="LoginUsername" type="text" placeholder="Username" class="form-control" name="username" autocomplete="username" required>
+<div class="collapse navbar-collapse col-sm-6 ng-scope" id="LandingNavbar" ng-modules="roblox.formEvents">
+    <form name="loginForm" action="/auth/login" id="LogInForm" class="navbar-form form-inline navbar-right ng-pristine ng-valid" method="post" role="form" rbx-form-context="" context="RollerCoaster" novalidate="">
+        <div class="form-group has-error" id="LoginUsernameParent">
+            <input id="LoginUsername" type="text" placeholder="Username" class="form-control" name="username" autocomplete="username" rbx-form-interaction="" autofocus="autofocus">
+        </div>
+        <div class="form-group has-error" id="LoginPasswordParent">
+            <input id="LoginPassword" type="password" placeholder="Password" class="form-control" name="password" autocomplete="current-password" rbx-form-interaction="">
         </div>
         <div class="form-group">
-            <input id="LoginPassword" type="password" placeholder="Password" class="form-control" name="password" autocomplete="current-password" required>
+            <input type="submit" id="LoginButton" class="form-control" value="Log In" rbx-form-interaction="" name="submitLogin">
         </div>
-        <div class="form-group">
-            <button type="submit" id="LoginButton" class="form-control">Log In</button>
-        </div>
-        <a id="HeaderForgotPassword" class="navbar-link" href="/auth/login">Need help?</a>
-        <div id="LoginError" class="text-danger" role="status" aria-live="polite"></div>
+        <a id="HeaderForgotPassword" class="navbar-link" href="https://www.roblox.com/login/forgotPasswordOrUsername/">Forgot Username/Password?</a>
+        <input id="ReturnUrl" name="ReturnUrl" type="hidden" value="" autocomplete="off">
     </form>
+    <div id="LoginError" class="text-danger" role="status" aria-live="polite"></div>
 </div>
         </div>
     </div>
 </div>
-
-<script>
-    document.getElementById("LogInForm").addEventListener("submit", async function (event) {
-        event.preventDefault();
-        const button = document.getElementById("LoginButton");
-        const errorMessage = document.getElementById("LoginError");
-        const username = document.getElementById("LoginUsername").value;
-        const password = document.getElementById("LoginPassword").value;
-        let csrfToken = "";
-        button.disabled = true;
-        errorMessage.textContent = "";
-
-        try {
-            for (let attempt = 0; attempt < 2; attempt++) {
-                const response = await fetch("/apisite/auth/v2/login", {
-                    method: "POST",
-                    credentials: "same-origin",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-csrf-token": csrfToken
-                    },
-                    body: JSON.stringify({ ctype: "username", cvalue: username, password })
-                });
-
-                if (response.status === 403 && response.headers.has("x-csrf-token") && attempt === 0) {
-                    csrfToken = response.headers.get("x-csrf-token");
-                    continue;
-                }
-
-                if (!response.ok) {
-                    const body = await response.json().catch(() => null);
-                    throw new Error(body?.errors?.[0]?.message || "Login failed. Please check your username and password.");
-                }
-
-                window.location.assign("/home");
-                return;
-            }
-
-            throw new Error("Could not verify this login request. Please try again.");
-        } catch (error) {
-            errorMessage.textContent = error.message || "Login failed. Please try again.";
-        } finally {
-            button.disabled = false;
-        }
-    });
-</script>
 
 <div class="container-fluid">
     <div class="alert-container alert-cookie-notice-container">
@@ -382,9 +398,8 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
                 <div class="col-xs-12 col-md-6">
                     <div id="MainLogo" class="text-right">
                         <div id="LogoAndSlogan" class="text-center">
-                            <img id="MainLogoImage" title="ROBLOX" class="center-block img-responsive" src="/img/roblox_logo.svg">
-                            <h1 id="MainLogoTagline">Powering Nostalgia<sup>&trade;</sup></h1>
-                            <div class="clearfix"></div>
+                            <img id="MainLogoImage" title="ROBLOX" class="center-block img-responsive" src="/img/roblox_logo.png">
+                            <h1 id="MainLogoTagline">You Make The Game<sup>&trade;</sup></h1>
                         </div>
                     </div>
                 </div>
@@ -431,6 +446,7 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
                 <div class="clearfix visible-sm"></div>
                 <div class="col-xs-12 col-md-6">
                     <div id="SignUpFormContainer" data-return-url="">
+
 <div data-parent-url="" data-is-from-studio="false" data-is-facebook-button-shown="false">
     <div class="rbx-login-partial-legacy">
             <h3 class="text-center signup-header">Sign up and start having fun!</h3>
@@ -808,7 +824,8 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
             
             <div captcha="" captcha-model="captchaSetting" captcha-type="captchaSetting.captchaType" on-captcha-success="captchaSetting.successCb" on-captcha-error="captchaSetting.errorCb" on-captcha-response="captchaSetting.responseCb"><div id="captcha-container" ng-show="captchaElem.isVisible" class="ng-hide"></div></div>
 
-            <a id="signup-button" href="/auth/signup" tabindex="10" class="btn-primary-md signup-submit-button">Sign Up</a>
+            <button id="signup-button" type="button" tabindex="10" class="btn-primary-md signup-submit-button" rbx-form-interaction="" name="signupSubmit" ng-show="isSectionShown">Sign Up
+            </button>
             <noscript>
                 &lt;div class="text-danger"&gt;
                     &lt;strong&gt;JavaScript is required to submit this form.&lt;/strong&gt;
@@ -839,6 +856,10 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
 
         </div>
 
+    <div id="game-credits">
+        <div>Game: ROBLOX Point</div>
+        <div>Developer: StarMarine415</div>
+    </div>
     </section>
 
     <!-- What is Roblox -->
@@ -848,9 +869,9 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
 
             <div class="row whats-roblox-container" id="InnerWhatsRobloxContainer1">
                 <div id="WhatIsRobloxTextBg" class="col-sm-5 col-sm-offset-6 col-xs-8 col-xs-offset-2">
-                    <h1 class="text-center">WHAT IS BRAVE16?</h1>
+                    <h1 class="text-center">WHAT IS ROBLOX?</h1>
                         <p class="lead text-justify">
-                            BRAVE16 is the best place to Imagine with Friends™. With the largest user-generated online gaming platform, and over 15 million games created by users, BRAVE16 is the #1 gaming site for kids and teens (comScore). Every day, virtual explorers come to BRAVE16 to create adventures, play games, role play, and learn with their friends in a family-friendly, immersive, 3D environment.
+                            ROBLOX is the best place to Imagine with Friends™. With the largest user-generated online gaming platform, and over 15 million games created by users, ROBLOX is the #1 gaming site for kids and teens (comScore). Every day, virtual explorers come to ROBLOX to create adventures, play games, role play, and learn with their friends in a family-friendly, immersive, 3D environment.
                         </p>
                 </div>
             </div>
@@ -869,27 +890,16 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
     <section id="DeviceSection">
         <div class="row" id="RobloxDeviceText">
             <div class="col-md-6 col-md-offset-3 text-center">
-                <h2>BRAVE16 ON YOUR DEVICE</h2>
+                <h2>ROBLOX ON YOUR DEVICE</h2>
                     <p class="lead center-block">
-                        You can access BRAVE16 on PC, Mac, iOS, Android, Amazon Devices, and Xbox One. BRAVE16 adventures are accessible from any device, so players can imagine with their friends regardless of where they are.
+                        You can access ROBLOX on PC, Mac, iOS, Android, Amazon Devices, and Xbox One. ROBLOX adventures are accessible from any device, so players can imagine with their friends regardless of where they are.
                     </p>
             </div>
         </div>
 
         <div class="row" id="DeviceImageContainer">
             <div class="col-md-12">
-                <div class="row text-center">
-                    <div class="hidden-lg devices-container-small">
-                        <div class="devices-img devices-img-small">
-                            <img id="ComputerImgSmall" class="center-block img-responsive ComputerImg" src="/platforms.png" alt="Brave16 on multiple platforms">
-                        </div>
-                    </div>
-                    <div class="visible-lg-block devices-container-large">
-                        <div class="devices-img devices-img-large">
-                            <img class="center-block img-responsive ComputerImg" src="/platforms.png" alt="Brave16 on multiple platforms">
-                        </div>
-                    </div>
-                </div>
+                <img class="platforms-image" src="/platforms.png" alt="ROBLOX on supported platforms">
             </div>
         </div>
         <ul id="AppStoreContainer" class="row text-center app-store-container row-five">
@@ -961,9 +971,9 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
                 </a>
             </li>
         </ul>
-        <!-- NOTE: "ROBLOX Corporation" is a healthcheck; be careful when updating! -->
+        <!-- NOTE: "BRAVE16 Corporation" is a healthcheck; be careful when updating! -->
         <p class="text-footer footer-note">
-            ©2016 BRAVE16 Corporation. BRAVE16, the BRAVE16 logo, BRAVE16, Bloxy, and Powering Imagination are among our registered and unregistered trademarks in the U.S. and other countries.
+            We Are ROBLOX.
         </p>
     </div>
 </footer>
@@ -1139,4 +1149,155 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         &lt;img src="http://b.scorecardresearch.com/p?c1=2&amp;c2=&amp;c3=&amp;c4=&amp;c5=&amp;c6=&amp;c15=&amp;cv=2.0&amp;cj=1"/&gt;
     </noscript>
 
-<div id="sCLExtInstalled" data-version="3.9" style="display: none;">1</div></body></html>
+<div id="sCLExtInstalled" data-version="3.9" style="display: none;">1</div>
+<script>
+    document.getElementById("LogInForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var form = event.currentTarget;
+        var button = document.getElementById("LoginButton");
+        var errorElement = document.getElementById("LoginError");
+        var username = document.getElementById("LoginUsername").value.trim();
+        var password = document.getElementById("LoginPassword").value;
+
+        errorElement.textContent = "";
+        if (!username || !password) {
+            errorElement.textContent = "Enter your username and password.";
+            return;
+        }
+
+        button.disabled = true;
+        fetch("/apisite/auth/v2/login", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "x-csrf-token": ""
+            },
+            body: JSON.stringify({
+                ctype: "username",
+                cvalue: username,
+                password: password
+            })
+        }).then(async function (response) {
+            var csrfToken = response.headers.get("x-csrf-token");
+            if (response.status === 403 && csrfToken) {
+                return fetch("/apisite/auth/v2/login", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-csrf-token": csrfToken
+                    },
+                    body: JSON.stringify({
+                        ctype: "username",
+                        cvalue: username,
+                        password: password
+                    })
+                });
+            }
+            return response;
+        }).then(async function (response) {
+            if (response.ok) {
+                window.location.assign("/home");
+                return;
+            }
+
+            var message = "Login failed. Please check your username and password.";
+            var responseBody = await response.json();
+            if (responseBody.errors && responseBody.errors.length && responseBody.errors[0].message) {
+                message = responseBody.errors[0].message;
+            }
+            errorElement.textContent = message;
+        }).catch(function () {
+            errorElement.textContent = "Could not complete login. Please try again.";
+        }).finally(function () {
+            button.disabled = false;
+        });
+    }, true);
+
+    document.getElementById("signup-button").addEventListener("click", async function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var signupButton = event.currentTarget;
+        var username = document.getElementById("signup-username").value;
+        var password = document.getElementById("signup-password").value;
+        var passwordConfirm = document.getElementById("signup-password-confirm").value;
+        var errorElement = document.getElementById("GeneralErrorText");
+        var showSignupError = function (message) {
+            errorElement.textContent = message;
+            errorElement.classList.remove("ng-hide");
+        };
+
+        errorElement.textContent = "";
+        errorElement.classList.add("ng-hide");
+
+        if (!username || !password) {
+            showSignupError("Enter a username and password.");
+            return;
+        }
+        if (password !== passwordConfirm) {
+            showSignupError("Passwords do not match.");
+            return;
+        }
+
+        signupButton.disabled = true;
+        try {
+            var signupUrl = new URL("/auth/signup", window.location.origin);
+            var signupPageResponse = await fetch(signupUrl, {
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "Accept": "text/html"
+                }
+            });
+            var signupPageUrl = new URL(signupPageResponse.url, window.location.href);
+            if (signupPageUrl.pathname === "/auth/captcha") {
+                window.location.assign(signupPageUrl.href);
+                return;
+            }
+            if (!signupPageResponse.ok) {
+                throw new Error("Could not load the signup form (HTTP " + signupPageResponse.status + ").");
+            }
+
+            var signupPageHtml = await signupPageResponse.text();
+            var signupPageDocument = new DOMParser().parseFromString(signupPageHtml, "text/html");
+            var csrfInput = signupPageDocument.querySelector('input[name="__RequestVerificationToken"]');
+            if (!csrfInput) {
+                throw new Error("Could not verify the signup form. Please try again.");
+            }
+
+            var signupResponse = await fetch(signupUrl, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({
+                    username: username,
+                    password: password,
+                    __RequestVerificationToken: csrfInput.value
+                })
+            });
+            var signupResponseUrl = new URL(signupResponse.url, window.location.href);
+            if (signupResponseUrl.pathname === "/auth/captcha") {
+                window.location.assign(signupResponseUrl.href);
+                return;
+            }
+            if (signupResponse.redirected && (signupResponseUrl.pathname === "/" || signupResponseUrl.pathname === "/home")) {
+                window.location.assign(signupResponseUrl.href);
+                return;
+            }
+
+            var signupResponseHtml = await signupResponse.text();
+            var signupResponseDocument = new DOMParser().parseFromString(signupResponseHtml, "text/html");
+            var backendError = signupResponseDocument.querySelector(".text-danger");
+            showSignupError(backendError ? backendError.textContent.trim() : "Could not create your account. Please try again.");
+        } catch (error) {
+            showSignupError(error.message || "Could not create your account. Please try again.");
+        } finally {
+            signupButton.disabled = false;
+        }
+    }, true);
+</script>
+</body></html>

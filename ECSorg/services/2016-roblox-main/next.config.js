@@ -5,11 +5,31 @@ if (!fs.existsSync(configPath)) {
   throw new Error('Configuration could not be found at location: ' + configPath);
 }
 const config = JSON.parse(fs.readFileSync(configPath).toString('utf-8'));
+const backendBaseUrl = config.serverRuntimeConfig.backend.baseUrl;
 
 module.exports = {
   reactStrictMode: true,
   serverRuntimeConfig: config.serverRuntimeConfig,
   publicRuntimeConfig: config.publicRuntimeConfig,
+  async rewrites() {
+    if (!backendBaseUrl) {
+      return [];
+    }
+    return [
+      {
+        source: '/auth/:path*',
+        destination: `${backendBaseUrl}/auth/:path*`,
+      },
+      {
+        source: '/apisite/:path*',
+        destination: `${backendBaseUrl}/apisite/:path*`,
+      },
+      {
+        source: '/images/:path*',
+        destination: `${backendBaseUrl}/images/:path*`,
+      },
+    ];
+  },
   async redirects() {
     return [
       {
