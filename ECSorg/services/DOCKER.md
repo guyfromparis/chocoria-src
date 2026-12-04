@@ -10,13 +10,19 @@ From this directory, run the stack with the local `.env` already provided in thi
 docker compose up --build -d
 ```
 
-All published host ports bind to `127.0.0.1`. The frontend is available at `http://127.0.0.1:3000`, `http://127.0.0.1:5000`, and [http://roblox.localhost:8080](http://roblox.localhost:8080). Each frontend root redirects to the existing Roblox landing page at `/index.html`. The API/site host is [http://api.roblox.localhost:8080](http://api.roblox.localhost:8080), with the application form at `/auth/application` and admin panel at `/admin`. The backend stays private on the Compose network and is routed through the proxy; host-published ports are only for local access. Persistent database, uploaded storage, and public files use named volumes.
+If your `.env` is set to the public domain but you only want to run locally, override the public URLs for that command:
+
+```sh
+FRONTEND_BASE_URL=http://roblox.localhost:8080 STUDIO_BASE_URL=http://api.roblox.localhost:8080 docker compose up --build -d
+```
+
+In PowerShell, set `$env:FRONTEND_BASE_URL` and `$env:STUDIO_BASE_URL` to those same local URLs before running `docker compose up --build -d`. Install and start Docker Desktop first. Open [http://roblox.localhost:8080](http://roblox.localhost:8080) (or `http://127.0.0.1:5000`); the root redirects to the existing Roblox landing page at `/index.html`. The API/site host is [http://api.roblox.localhost:8080](http://api.roblox.localhost:8080), with the application form at `/auth/application` and admin panel at `/admin`. All published ports bind to `127.0.0.1`; the backend stays private on the Compose network and is routed through the proxy. Persistent database, uploaded storage, and public files use named volumes.
 
 ### macOS
 
 Docker Desktop is supported on Intel and Apple silicon Macs. The game-server is pinned to `linux/amd64` because it runs the Windows RCC executable using 32-bit Wine. On Apple silicon, enable Docker Desktop's Rosetta support for x86/amd64 emulation if available; the renderer build and runtime may be slower than on Intel. The other services use their native container architecture.
 
-For public website access from a Mac, configure the Cloudflare Tunnel token, public `FRONTEND_BASE_URL`, and hostname route as described in the repository README, then start with `docker compose --profile cloudflare up --build -d` instead of the local-only command. Cloudflare routes web requests to `http://proxy:80`; Docker Compose still runs the services and handles their private ports. No router port forwarding is needed for the website. This HTTP tunnel does not expose game-client connections or arbitrary TCP/UDP ports.
+For public website access, set `FRONTEND_BASE_URL` and `STUDIO_BASE_URL` to `https://sakurarev.cc.cd`, configure `CLOUDFLARE_TUNNEL_TOKEN`, and add a Cloudflare public hostname route for `sakurarev.cc.cd` to `http://proxy:80`. Then start with `docker compose --profile cloudflare up --build -d`. No router port forwarding is needed for the website. This HTTP tunnel does not expose game-client connections or arbitrary TCP/UDP ports.
 
 For local account setup, the Compose stack enables development-only application auto-approval. Applicants must still verify a supported social profile and pass hCaptcha; underage applications are rejected. The first accepted account receives ID `1`, matching `OWNER_USER_ID=1`. Set `LOCAL_AUTO_APPROVE_APPLICATIONS=false` to restore the normal account-age and reputation checks.
 

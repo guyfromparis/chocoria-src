@@ -70,10 +70,10 @@ const actualHandler = async (req, res) => {
       if (item === 'set-cookie') {
         // TODO: "localhost" needs to be configurable
         if (typeof value === 'string') {
-          value = value.replace(/roblox\.com/g, 'economy-simulator.org');
+          value = value.replace(/roblox\.com/g, 'sakurarev.cc.cd');
         } else {
           value.forEach((v, i, arr) => {
-            arr[i] = v.replace(/roblox\.com/g, 'economy-simulator.org');
+            arr[i] = v.replace(/roblox\.com/g, 'sakurarev.cc.cd');
           });
         }
       }

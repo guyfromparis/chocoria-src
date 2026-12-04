@@ -28,6 +28,10 @@ module.exports = {
         source: '/images/:path*',
         destination: `${backendBaseUrl}/images/:path*`,
       },
+      {
+        source: '/Feeds/GetUserFeed',
+        destination: `${backendBaseUrl}/Feeds/GetUserFeed`,
+      },
     ];
   },
   async redirects() {
