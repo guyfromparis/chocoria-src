@@ -10,7 +10,7 @@ From this directory, run the stack with the local `.env` already provided in thi
 docker compose up --build -d
 ```
 
-All published host ports bind to `127.0.0.1`. Open the frontend at [http://roblox.localhost:8080](http://roblox.localhost:8080). The API/site host is [http://api.roblox.localhost:8080](http://api.roblox.localhost:8080), with the application form at `/auth/application` and admin panel at `/admin`. Services communicate over the private Compose network; the host-published ports are only for local access. Persistent database, uploaded storage, and public files use named volumes.
+All published host ports bind to `127.0.0.1`. The frontend is available at `http://127.0.0.1:3000`, `http://127.0.0.1:5000`, and [http://roblox.localhost:8080](http://roblox.localhost:8080). Each frontend root redirects to the existing Roblox landing page at `/index.html`. The API/site host is [http://api.roblox.localhost:8080](http://api.roblox.localhost:8080), with the application form at `/auth/application` and admin panel at `/admin`. The backend stays private on the Compose network and is routed through the proxy; host-published ports are only for local access. Persistent database, uploaded storage, and public files use named volumes.
 
 ### macOS
 
@@ -25,5 +25,7 @@ To inspect startup or migration errors, run `docker compose logs -f migrate webs
 ## Game services
 
 The Node game-server and render WebSocket start in this stack. The checked-in `RCCService.exe` is Windows-only and runs inside the `linux/amd64` game-server container using Wine; the repository's `RCCService/` directory is mounted at `/opt/rcc/`. Rendering depends on that executable and its content files being present.
+
+The standalone WebAssembly client bundle is not included in the frontend image, and browser gameplay is not available from this stack. The client README's `/api/game/placelauncher` endpoint is not implemented here, and its configured `ws://localhost:5173` game transport is not provided by this Compose stack. The existing game-server ports are not interchangeable with that transport. Actual browser gameplay needs a compatible join/API and WebSocket service; RCC and rendering have not been changed.
 
 The included `.env.example` values are for local testing only. Configure real secrets, domain names, HTTPS termination, hCaptcha, and other external integrations before making the site public. This stack keeps the repository's .NET 6 and Node 18 targets; both runtime lines are out of support, so upgrade and retest them before public exposure.

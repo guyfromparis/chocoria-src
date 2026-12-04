@@ -17,8 +17,8 @@ const useStyles = createUseStyles({
     boxShadow: '0 1px 3px rgba(150,150,150,0.75)',
   },
   selectorOptionSelected: {
-    color: 'rgb(0, 162, 255)',
-    borderRight: '4px solid rgb(0, 162, 255)',
+    color: '#1e1e1f',
+    borderRight: '4px solid #e8a9c2',
   },
   selectorOption: {
     cursor: 'pointer',
@@ -28,8 +28,8 @@ const useStyles = createUseStyles({
     fontWeight: '300',
     fontSize: '18px',
     '&:hover': {
-      color: 'rgb(0, 162, 255)',
-      borderRight: '4px solid rgb(0, 162, 255)',
+      color: '#1e1e1f',
+      borderRight: '4px solid #e8a9c2',
     },
   },
   childSelector: {
@@ -170,11 +170,11 @@ const CategorySelection = props => {
   return <div className='col-12 col-lg-2'>
     <div className='d-block d-lg-none'>
       <h2 className={s.categoryTitle}>CATEGORY</h2>
-      <Selector options={options} onChange={onChange} value={getFlag('accessoriesEnabled', false) ? 'Accessories' : 8} />
+      <Selector options={options} onChange={onChange} value={getFlag('accessoriesEnabled', false) ? 'Accessories' : 8} pink />
       {
         selected && getFlag('accessoriesEnabled', false) && selected.children ? <>
           <h2 className={s.categoryTitle}>SUBCATEGORY</h2>
-          <Selector options={selected.children} onChange={onChangeSubCategory} value={8} /> 
+          <Selector options={selected.children} onChange={onChangeSubCategory} value={8} pink />
         </> : null
       }
     </div>

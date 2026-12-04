@@ -55,11 +55,11 @@ const AssetEntry = props => {
     },
     isPlace && {
       name: 'Create Badge',
-      url: `/develop?selectedPlaceId=${props.assetId}&View=21`,
+      url: '/404',
     },
     isPlace && {
       name: 'Create Pass',
-      url: `/develop?selectedPlaceId=${props.assetId}&View=34`,
+      url: '/404',
     },
     isPlace && {
       name: 'Developer Stats',

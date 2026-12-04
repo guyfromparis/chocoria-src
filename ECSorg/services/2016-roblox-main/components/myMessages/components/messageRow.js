@@ -11,6 +11,9 @@ const useStyles = createUseStyles({
   row: {
     border: '1px solid #c3c3c3',
   },
+  messageCheckbox: {
+    accentColor: '#e8a9c2',
+  },
   buttonWrapper: {
     marginTop: '3px',
     float: 'left',
@@ -70,7 +73,7 @@ const MessageRow = props => {
       {showButtons &&
         <>
           <div className={s.buttonWrapper}>
-            <input type='checkbox' className='mt-2 me-2' checked={store.messages && store.messages.length !== 0 && store.checked.length === store.messages.length || false} onChange={e => {
+            <input type='checkbox' className={`${s.messageCheckbox} mt-2 me-2`} checked={store.messages && store.messages.length !== 0 && store.checked.length === store.messages.length || false} onChange={e => {
               let checked = e.currentTarget.checked;
               if (!checked) {
                 return store.setChecked([]);
@@ -90,7 +93,7 @@ const MessageRow = props => {
             }}></input>
           </div>
           <div className={s.buttonWrapper + ' ms-1 ' + s.buttonArchive}>
-            <ActionButton disabled={store.checked.length === 0} label={archiveOrUnarchive} className={buttonStyles.continueButton + ' ' + s.button} onClick={(e) => {
+            <ActionButton disabled={store.checked.length === 0} label={archiveOrUnarchive} className={buttonStyles.pinkButton + ' ' + s.button} onClick={(e) => {
               toggleArchiveStatus({
                 messageIds: store.checked.map(v => v.id),
                 isArchived: archiveOrUnarchive === 'Archive',
@@ -101,10 +104,10 @@ const MessageRow = props => {
             }}></ActionButton>
           </div>
           <div className={s.buttonWrapper + ' ms-1 ' + s.buttonMarkRead}>
-            <ActionButton disabled={store.checked.length === 0} label='Mark as Read' className={buttonStyles.continueButton + ' ' + s.button} onClick={toggleReadStatusClick(true)}></ActionButton>
+            <ActionButton disabled={store.checked.length === 0} label='Mark as Read' className={buttonStyles.pinkButton + ' ' + s.button} onClick={toggleReadStatusClick(true)}></ActionButton>
           </div>
           <div className={s.buttonWrapper + ' ms-1 ' + s.buttonMarkUnread}>
-            <ActionButton disabled={store.checked.length === 0} label='Mark as Unread' className={buttonStyles.continueButton + ' ' + s.button} onClick={toggleReadStatusClick(false)}></ActionButton>
+            <ActionButton disabled={store.checked.length === 0} label='Mark as Unread' className={buttonStyles.pinkButton + ' ' + s.button} onClick={toggleReadStatusClick(false)}></ActionButton>
           </div>
         </>
       }

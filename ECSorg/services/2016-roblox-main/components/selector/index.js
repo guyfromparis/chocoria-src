@@ -25,6 +25,16 @@ const useSelectorStyles = createUseStyles({
     background: '#01a2fd',
     color: '#ffffff',
   },
+  selectorClosedPink: {
+    '&:hover': {
+      background: '#e8a9c2',
+      color: '#1e1e1f',
+    },
+  },
+  selectorOpenPink: {
+    background: '#e8a9c2',
+    color: '#1e1e1f',
+  },
   selectorCaret: {
     float: 'right',
   },
@@ -42,6 +52,11 @@ const useSelectorStyles = createUseStyles({
     fontSize: '16px',
     '&:hover': {
       boxShadow: '4px 0 0 0 #00a2ff inset',
+    },
+  },
+  selectOptionPink: {
+    '&:hover': {
+      boxShadow: '4px 0 0 0 #e8a9c2 inset',
     },
   },
 });
@@ -63,7 +78,7 @@ const Selector = props => {
   const selectorRef = useRef(null);
 
   return <div className={s.selectorWrapper}>
-    <div ref={selectorRef} className={s.selectorClosed + ' ' + (open ? s.selectorOpen : '')} onClick={() => {
+    <div ref={selectorRef} className={`${s.selectorClosed} ${props.pink ? s.selectorClosedPink : ''} ${open ? (props.pink ? s.selectorOpenPink : s.selectorOpen) : ''}`} onClick={() => {
       setOpen(!open);
     }}>
       <span>{selected.name}</span>
@@ -73,7 +88,7 @@ const Selector = props => {
       open && selectorRef.current && <div className={s.selectorMenuOpen} style={{ width: selectorRef.current.clientWidth + 'px' }}>
         {
           props.options.map(v => {
-            return <p className={s.selectOption} key={v.value} onClick={() => {
+            return <p className={`${s.selectOption} ${props.pink ? s.selectOptionPink : ''}`} key={v.value} onClick={() => {
               setSelected(v);
               setOpen(false);
               props.onChange(v);

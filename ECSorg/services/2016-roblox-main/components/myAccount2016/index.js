@@ -13,6 +13,10 @@ import Security from "./components/security";
 const useStyles = createUseStyles({
   settingsRow: {
     background: '#e3e3e3',
+    '& input:focus, & textarea:focus, & select:focus': {
+      borderColor: '#d88daa',
+      boxShadow: '0 0 0 3px rgba(232, 169, 194, 0.35)',
+    },
   },
 })
 

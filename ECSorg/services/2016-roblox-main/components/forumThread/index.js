@@ -17,7 +17,10 @@ import BcOverlay from "../bcOverlay";
 
 const useStyles = createUseStyles({
   forumHeader: {
-    background: '#29508d',
+    background: '#e8a9c2',
+    '& a': {
+      color: '#1e1e1f',
+    },
   },
   avatarHead: {
     width: '150px',
@@ -25,6 +28,9 @@ const useStyles = createUseStyles({
   postRow: {
     background: '#f9f9f9',
     borderBottom: '1px solid #c3c3c3',
+    '&:hover': {
+      background: '#fbeaf0',
+    },
   },
   userStat: {
     marginBottom: 0,

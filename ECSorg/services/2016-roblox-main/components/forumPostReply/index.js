@@ -9,7 +9,8 @@ import ForumContainer from "../forumContainer";
 
 const useStyles = createUseStyles({
   subheaderCard: {
-    background: '#29508d',
+    background: '#e8a9c2',
+    color: '#1e1e1f',
   },
   leftTable: {
     width: '100px',
@@ -40,7 +41,7 @@ const ForumPostReply = props => {
         <ForumHeaderSubCategory cat={getCategoryBySubCategoryId(details.subCategoryId)} sub={getSubcategoryById(details.subCategoryId)} />
         <h3 className='mt-4 mb-4'>Reply to Post</h3>
         <div className={s.subheaderCard}>
-          <h4 className='text-white text-center mb-0 pt-2 pb-2'>Original Post</h4>
+          <h4 className='text-center mb-0 pt-2 pb-2'>Original Post</h4>
         </div>
         <p>
           <Link href={`/Forum/ShowPost.aspx?PostID=${id}`}>
@@ -57,7 +58,7 @@ const ForumPostReply = props => {
         </p>
 
         <div className={s.subheaderCard}>
-          <h4 className='text-white text-center mb-0 pt-2 pb-2'>New Post</h4>
+          <h4 className='text-center mb-0 pt-2 pb-2'>New Post</h4>
         </div>
         <table className='w-100'>
           <thead>

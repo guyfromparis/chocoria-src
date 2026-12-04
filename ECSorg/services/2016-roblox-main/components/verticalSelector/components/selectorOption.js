@@ -20,7 +20,10 @@ const useStyles = createUseStyles({
     backgroundColor: '#efefef',
   },
   wrapperDisabled: {
-    opacity: 0.25,
+    background: '#f2f2f2',
+    color: '#777',
+    cursor: 'not-allowed',
+    opacity: 0.6,
   },
   text: {
     fontSize: '16px',
@@ -32,11 +35,16 @@ const useStyles = createUseStyles({
 
 const SelectorOption = props => {
   const s = useStyles();
-  const el = <a onClick={props.onClick} className={s.wrapper + (props.selected ? ' ' + s.wrapperSelected : '') + (props.disabled ? ' ' + s.wrapperDisabled : '')}>
+  const className = s.wrapper + (props.selected ? ' ' + s.wrapperSelected : '') + (props.disabled ? ' ' + s.wrapperDisabled : '');
+  const el = props.disabled
+    ? <span aria-disabled='true' className={className}>
+      <span className={s.text + (props.selected ? ' ' + s.textSelected : '')}>{props.name}</span>
+    </span>
+    : <a onClick={props.onClick} className={className}>
     <span className={s.text + (props.selected ? ' ' + s.textSelected : '')}>{props.name}</span>
   </a>
 
-  if (props.url) {
+  if (props.url && !props.disabled) {
     return <Link href={props.url}>
       {el}
     </Link>

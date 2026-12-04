@@ -28,6 +28,9 @@ const useStyles = createUseStyles({
     background: 'white',
     marginBottom: '-5px',
   },
+  btnBottomSeperatorPink: {
+    background: '#e8a9c2',
+  },
   vTabUnselected: {
     background: '#d6d6d6',
     paddingTop: '7px',
@@ -67,7 +70,7 @@ const OldVerticalTabs = props => {
             }
           }}>
             <p className={`${!isSelected ? s.vTabUnselected : ''} ${s.vTabLabel}`}>{v.name} {typeof v.count === 'number' ? <span className={s.count}>{abbreviateNumber(v.count)}</span> : null}</p>
-            {isSelected && <div className={s.btnBottomSeperator}/>}
+            {isSelected && <div className={`${s.btnBottomSeperator} ${props.pink ? s.btnBottomSeperatorPink : ''}`}/>}
           </div>
         })
       }

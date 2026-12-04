@@ -39,12 +39,14 @@ const developerPages = [
     id: 21,
     name: 'Badges',
     url: '/develop?View=21',
+    disabled: true,
     element: props => <GameAssets {...props} assetType={21} />,
   },
   {
     id: 34,
     name: 'Passes',
     url: '/develop?View=34',
+    disabled: true,
     element: props => <GameAssets {...props} assetType={34} />,
   },
   {
