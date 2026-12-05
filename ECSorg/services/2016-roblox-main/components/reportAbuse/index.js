@@ -34,7 +34,7 @@ const ReportAbuse = props => {
   const s = useReportStyles();
   return <p className={s.text}>
     <span className={s.image}></span>
-    <a className={s.link} href={`/abusereport/${props.type || 'asset'}?id=${props.assetId || props.id}&RedirectUrl=${encodeURIComponent(url)}`}>
+    <a className={s.link} href={`/internal/report-abuse?type=${encodeURIComponent(props.type || 'asset')}&id=${encodeURIComponent(props.assetId || props.id || '')}&RedirectUrl=${encodeURIComponent(url)}`}>
       Report Abuse
     </a>
   </p>

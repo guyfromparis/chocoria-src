@@ -29,6 +29,10 @@ module.exports = {
         destination: `${backendBaseUrl}/images/:path*`,
       },
       {
+        source: '/internal/:path*',
+        destination: `${backendBaseUrl}/internal/:path*`,
+      },
+      {
         source: '/Feeds/GetUserFeed',
         destination: `${backendBaseUrl}/Feeds/GetUserFeed`,
       },
