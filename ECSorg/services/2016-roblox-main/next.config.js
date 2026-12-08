@@ -6,6 +6,20 @@ if (!fs.existsSync(configPath)) {
 }
 const config = JSON.parse(fs.readFileSync(configPath).toString('utf-8'));
 const backendBaseUrl = config.serverRuntimeConfig.backend.baseUrl;
+const pageRewrites = [
+  {
+    source: '/robux.html',
+    destination: '/robuxLanding',
+  },
+  {
+    source: '/develop.html',
+    destination: '/developLanding',
+  },
+  {
+    source: '/catalog.html',
+    destination: '/catalog',
+  },
+];
 
 module.exports = {
   reactStrictMode: true,
@@ -13,9 +27,10 @@ module.exports = {
   publicRuntimeConfig: config.publicRuntimeConfig,
   async rewrites() {
     if (!backendBaseUrl) {
-      return [];
+      return pageRewrites;
     }
     return [
+      ...pageRewrites,
       {
         source: '/auth/:path*',
         destination: `${backendBaseUrl}/auth/:path*`,

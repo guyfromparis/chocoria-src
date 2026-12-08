@@ -5,6 +5,9 @@ RUN npm ci
 
 FROM dependencies AS build
 COPY 2016-roblox-main/ ./
+COPY Pages/robux.html ./public/robux-content.html
+COPY Pages/develop.html ./public/develop-content.html
+COPY Pages/assets/ ./public/assets/
 COPY Roblox/index.html ./public/index.html
 COPY ["Roblox/  ImageTwo.png", "./public/ImageTwo.png"]
 COPY Roblox/ImageThree.png ./public/ImageThree.png

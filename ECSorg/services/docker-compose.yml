@@ -150,6 +150,7 @@ services:
   cloudflared:
     image: cloudflare/cloudflared:latest
     command: ["tunnel", "--no-autoupdate", "run", "--token", "${CLOUDFLARE_TUNNEL_TOKEN:-}"]
+    scale: 2
     depends_on:
       proxy:
         condition: service_started

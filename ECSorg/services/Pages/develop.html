@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ROBLOX Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600" rel="stylesheet">
+    <style>
+:root {
+  color-scheme: light;
+  font-family: "Source Sans Pro", Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #474747;
+  background: #f2f2f2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f2f2f2;
+}
+
+.developer-hero {
+  display: grid;
+  min-height: 430px;
+  height: 52vh;
+  place-items: center;
+  overflow: hidden;
+  padding: 12px 12px 24px;
+  background: #000 url("assets/roblox-studio-splash.png") no-repeat center top / contain;
+  color: #fff;
+  text-align: center;
+}
+
+.hero-content {
+  width: min(100%, 970px);
+  padding-bottom: 1px;
+}
+
+.studio-icon {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin: 20px auto 0;
+}
+
+.hero-content h1 {
+  margin: 24px 0 0;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.hero-content p {
+  width: 75%;
+  margin: 6px auto 0;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.studio-button {
+  min-height: 34px;
+  margin-top: 24px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: #02b757;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.continue-link {
+  display: block;
+  width: fit-content;
+  margin: 6px auto 0;
+  color: #00a2ff;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.developer-content {
+  width: min(100% - 24px, 970px);
+  margin: 0 auto;
+  padding: 20px 0;
+}
+
+.benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.benefit-card {
+  position: relative;
+  display: block;
+  min-height: 195px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
+  text-decoration: none;
+}
+
+.benefit-card:hover,
+.benefit-card:focus-visible {
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+
+.benefit-card h2,
+.benefit-card p {
+  position: relative;
+  z-index: 1;
+}
+
+.benefit-card h2 {
+  margin: 0 0 10px;
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.benefit-card p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.benefit-card img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 140px;
+  height: 120px;
+  opacity: .1;
+}
+
+.developer-resources {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.developer-resources > span {
+  margin-right: auto;
+  color: #757575;
+}
+
+.developer-resources a {
+  width: 230px;
+  padding: 9px 12px;
+  border: 1px solid #b8b8b8;
+  border-radius: 3px;
+  background: #fff;
+  color: #757575;
+  text-align: center;
+  text-decoration: none;
+}
+
+@media (max-width: 991px) {
+  .developer-hero {
+    background-size: auto;
+  }
+
+  .benefit-grid {
+    gap: 10px;
+  }
+
+  .benefit-card {
+    padding: 9px;
+  }
+}
+
+@media (max-width: 640px) {
+  .developer-hero {
+    min-height: 350px;
+    height: 52vh;
+  }
+
+  .studio-icon {
+    width: 90px;
+  }
+
+  .hero-content h1 {
+    font-size: 18px;
+  }
+
+  .hero-content p {
+    width: 100%;
+    font-size: 13px;
+  }
+
+  .benefit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .developer-resources {
+    flex-wrap: wrap;
+  }
+
+  .developer-resources > span {
+    flex-basis: 100%;
+  }
+
+  .developer-resources a {
+    flex: 1 1 40%;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header class="developer-hero">
+      <div class="hero-content">
+        <img class="studio-icon" src="assets/roblox-studio-icon.png" alt="">
+        <h1>JOIN THOUSANDS OF SUCCESSFUL DEVELOPERS ON ROBLOX</h1>
+        <p>Our FREE platform enables anyone to create 3D multiplayer games and host them via the ROBLOX cloud.<br>Our devs earned over $1M on ROBLOX in 2014.</p>
+        <button class="studio-button" type="button">Open ROBLOX Studio</button>
+        <a class="continue-link" href="/develop" target="_top">Continue to Develop page</a>
+      </div>
+    </header>
+    <main class="developer-content">
+      <section class="benefit-grid" aria-label="Developer benefits">
+        <a class="benefit-card" href="/develop" target="_top">
+          <h2>All-In-One Development Engine</h2>
+          <p>With a built-in physics engine and free cloud hosting, you can build and launch your game simultaneously on PC, Mac, iOS and Android devices.</p>
+          <img src="assets/development-engine-icon.png" alt="">
+        </a>
+        <a class="benefit-card" href="/games" target="_top">
+          <h2>Reach Millions of Players</h2>
+          <p>We bring players to you from our giant, loyal, and growing community in no time. No need to go find your players, we have millions right here.</p>
+          <img src="assets/player-community-icon.png" alt="">
+        </a>
+        <a class="benefit-card" href="/My/Money.aspx" target="_top">
+          <h2>Control Your Monetization</h2>
+          <p>You have full control of your in-game monetization. And we pay you for traffic to your game. Top developers are pacing to earn over $250,000 a year from our DevEx program.</p>
+          <img src="assets/developer-economy-icon.png" alt="">
+        </a>
+      </section>
+      <nav class="developer-resources" aria-label="Resources">
+        <span>Resources</span>
+        <a href="https://youtu.be/SkMLcBPXHUA?list=PLuEQ5BB-Z1PLiLI_As4MC3SMS5Gwbwl40">ROBLOX University</a>
+        <a href="http://wiki.roblox.com">ROBLOX Wiki</a>
+        <a href="http://developer.roblox.com/forum/index">Dev Community</a>
+      </nav>
+    </main>
+  </body>
+</html>

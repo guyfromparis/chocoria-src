@@ -61,9 +61,9 @@ const NavigationLinks = props => {
     <div className={s.container}>
       <div className='row'>
         <LinkEntry url='games'>Games</LinkEntry>
-        <LinkEntry url='catalog'>Catalog</LinkEntry>
-        <LinkEntry url='develop'>Develop</LinkEntry>
-        <LinkEntry url='404' fullPageNavigation>ROBUX</LinkEntry>
+        <LinkEntry url='catalog.html'>Catalog</LinkEntry>
+        <LinkEntry url='develop.html' fullPageNavigation>Develop</LinkEntry>
+        <LinkEntry url='robux.html' fullPageNavigation>ROBUX</LinkEntry>
       </div>
     </div>
   </div>

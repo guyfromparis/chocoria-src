@@ -4,7 +4,7 @@ import CatalogPageStore from "../../stores/catalogPage";
 import CatalogLegend from "../catalogLegend";
 import Dropdown from "../dropdown";
 
-const navigationItems = [
+export const navigationItems = [
   {
     name: 'Featured',
     clickData: '', // don't care
