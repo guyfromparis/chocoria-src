@@ -23,6 +23,10 @@ public class UnitTest1 : TestBase
         Assert.NotNull(info);
         Assert.True(info.userId == user.userId);
         Assert.Equal("AmogusDrip", info.username);
+
+        using var economyService = ServiceProvider.GetOrCreate<EconomyService>();
+        var balance = await economyService.GetUserBalance(user.userId);
+        Assert.Equal(1000L, balance.robux);
     }
     
 

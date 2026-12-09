@@ -41,6 +41,24 @@ const detailsMap = {
     title: 'Image',
     fileLabel: '.png or .jpeg',
   },
+  40: {
+    name: 'Mesh',
+    namePlural: 'meshes',
+    title: 'Mesh',
+    fileLabel: '.mesh, .obj, or .fbx file',
+  },
+  10: {
+    name: 'Model',
+    namePlural: 'models',
+    title: 'Model',
+    fileLabel: '.rbxm, .rbxmx, or .model file',
+  },
+  38: {
+    name: 'Plugin',
+    namePlural: 'plugins',
+    title: 'Plugin',
+    fileLabel: '.lua, .rbxm, or .rbxmx file',
+  },
 }
 
 const useStyles = createUseStyles({
@@ -86,7 +104,11 @@ const Clothing = props => {
       file: image,
       groupId,
     }).then(() => {
-      window.location.reload();
+      if (id === 10 || id === 40 || id === 38) {
+        window.location.href = `/develop?View=${id}&Library=1`;
+      } else {
+        window.location.reload();
+      }
     }).catch(e => {
       setFeedback(e.message);
       setLocked(false);
@@ -120,7 +142,13 @@ const Clothing = props => {
     <div className='col-12'>
       <div className='ms-4 me-4 mt-4'>
         {details.templateUrl ? <p>Did you use the template? If not, <a href={details.templateUrl}>download it here</a>.</p> : null}
-        <p>Find your {details.fileLabel}: <input ref={fileRef} type='file'/> {feedback && <span className='text-danger'>{feedback}</span>}</p>
+        <p>Find your {details.fileLabel}: <input ref={fileRef} type='file' accept={
+          id === 40 ? '.mesh,.obj,.fbx,.rbxm,.rbxmx' :
+          id === 10 ? '.rbxm,.rbxmx,.model' :
+          id === 38 ? '.lua,.rbxm,.rbxmx' :
+          id === 1 ? '.png,.jpg,.jpeg' :
+          id === 3 ? '.mp3,.ogg' : undefined
+        }/> {feedback && <span className='text-danger'>{feedback}</span>}</p>
         <p>{details.name} Name: <input ref={nameRef} type='text' className={s.inputItemName}/></p>
         <div className='float-left'>
           <ActionButton disabled={locked} label='Upload' onClick={onSubmit}/>

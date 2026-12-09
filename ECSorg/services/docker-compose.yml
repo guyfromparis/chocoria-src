@@ -62,12 +62,12 @@ services:
       ASPNETCORE_URLS: http://0.0.0.0:5000
       ASPNETCORE_ENVIRONMENT: Development
       Urls: http://0.0.0.0:5000
-      Frontend__BaseUrl: ${FRONTEND_BASE_URL:-https://sakurarev.cc.cd}
+      Frontend__BaseUrl: ${FRONTEND_BASE_URL:-https://saku.dpdns.org}
       Frontend__ProxyHost: frontend
       Postgres: Host=postgres;Database=${POSTGRES_DB:-roblox};Username=${POSTGRES_USER:-roblox};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env};Maximum Pool Size=20
       Redis: redis:6379
-      BaseUrl: ${STUDIO_BASE_URL:-https://sakurarev.cc.cd}
-      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://sakurarev.cc.cd}
+      BaseUrl: ${STUDIO_BASE_URL:-https://saku.dpdns.org}
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://saku.dpdns.org}
       Development__AutoApproveApplications: ${LOCAL_AUTO_APPROVE_APPLICATIONS:-true}
       Development__AllowDirectSignup: ${LOCAL_DIRECT_SIGNUP:-true}
       AssetValidation__BaseUrl: http://asset-validation:4300
@@ -149,7 +149,7 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:latest
-    command: ["tunnel", "--no-autoupdate", "run", "--token", "${CLOUDFLARE_TUNNEL_TOKEN:-}"]
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "run", "--token", "${CLOUDFLARE_TUNNEL_TOKEN:-}"]
     scale: 2
     depends_on:
       proxy:

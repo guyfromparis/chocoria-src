@@ -76,7 +76,10 @@ const Develop = props => {
       },
       {
         name: 'Library',
-        element: <NotAvailable />,
+        element: <CreationsTab
+          id={[10, 40, 38].includes(props.id) ? props.id : 40}
+          selectedPlaceId={props.selectedPlaceId}
+        />,
       },
       {
         name: 'Developer Exchange',
@@ -84,9 +87,9 @@ const Develop = props => {
       },
     ];
     if (tab === null)
-      setTab(defaultOpts[0].name);
+      setTab(props.library ? 'Library' : defaultOpts[0].name);
     setOptions(defaultOpts);
-  }, [props.id, groupId, tab]);
+  }, [props.id, props.library, groupId, tab]);
   if (!options.length)
     return null;
 

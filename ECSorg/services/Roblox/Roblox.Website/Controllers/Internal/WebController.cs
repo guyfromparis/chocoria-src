@@ -579,6 +579,12 @@ public class WebController : ControllerBase
         Models.Assets.Type.Shirt,
         Models.Assets.Type.Pants,
         Models.Assets.Type.Image,
+        Models.Assets.Type.Mesh,
+        Models.Assets.Type.MeshPart,
+        Models.Assets.Type.Model,
+        Models.Assets.Type.SolidModel,
+        Models.Assets.Type.Plugin,
+        Models.Assets.Type.Lua,
     };
 
     private static int pendingAssetUploads { get; set; } = 0;
@@ -645,8 +651,11 @@ public class WebController : ControllerBase
             request.assetType is Models.Assets.Type.Shirt or Models.Assets.Type.Pants or Models.Assets.Type.TeeShirt;
         var isAudio = request.assetType is Models.Assets.Type.Audio;
         var isImage = request.assetType is Models.Assets.Type.Image;
+        var isMesh = request.assetType is Models.Assets.Type.Mesh or Models.Assets.Type.MeshPart
+            or Models.Assets.Type.Model or Models.Assets.Type.SolidModel;
+        var isPlugin = request.assetType is Models.Assets.Type.Plugin or Models.Assets.Type.Lua;
 
-        if (!isClothing && !isAudio && !isImage)
+        if (!isClothing && !isAudio && !isImage && !isMesh && !isPlugin)
             throw new RobloxException(400, 0, "Endpoint does not support this assetType: " + request.assetType);
         
         // Limit of 50 assets globally pending approval before failure
@@ -767,6 +776,33 @@ public class WebController : ControllerBase
                 // create item
                 var asset = await services.assets.CreateAsset(request.name, null, userSession.userId, CreatorType.User,
                     userSession.userId, stream, Models.Assets.Type.Audio, Genre.All, ModerationStatus.AwaitingApproval);
+                return asset;
+            }
+            else if (isMesh)
+            {
+                await using var stream = request.file.OpenReadStream();
+                if (stream.Length == 0)
+                    throw new BadRequestException(0, "The mesh file is empty");
+                if (stream.Length > 50 * 1024 * 1024)
+                    throw new BadRequestException(0, "The mesh file is too large");
+
+                var asset = await services.assets.CreateAsset(request.name, null, userSession.userId, creatorType, creatorId,
+                    stream, request.assetType, Genre.All, ModerationStatus.ReviewApproved);
+                await services.users.CreateUserAsset(userSession.userId, asset.assetId);
+                services.assets.RenderAsset(asset.assetId, request.assetType);
+                return asset;
+            }
+            else if (isPlugin)
+            {
+                await using var stream = request.file.OpenReadStream();
+                if (stream.Length == 0)
+                    throw new BadRequestException(0, "The plugin file is empty");
+                if (stream.Length > 10 * 1024 * 1024)
+                    throw new BadRequestException(0, "The plugin file is too large");
+
+                var asset = await services.assets.CreateAsset(request.name, null, userSession.userId, creatorType, creatorId,
+                    stream, Models.Assets.Type.Plugin, Genre.All, ModerationStatus.ReviewApproved);
+                await services.users.CreateUserAsset(userSession.userId, asset.assetId);
                 return asset;
             }
 

@@ -83,8 +83,8 @@ const Collections = props => {
                     <img src={v.Thumbnail.Url.startsWith('http') ? v.Thumbnail.Url : getBaseUrl() + v.Thumbnail.Url} className={s.image}/>
                     {hasOverlay ? <div className={s.labelWrapper}>
                       {
-                        isLimited ? <img className={s.overlayLimited} src='/img/limitedOverlay_itemPage.png' />
-                          : isLimitedUnique ? <img className={s.overlayLimitedUnique} src='/img/limitedUniqueOverlay_itemPage.png' /> : null
+                        isLimited ? <img className={s.overlayLimited} src='/assets/limited-overlay.png' />
+                          : isLimitedUnique ? <img className={s.overlayLimitedUnique} src='/assets/limitedunique-overlay.png' /> : null
                       }
                     </div> : null}
                   </div>

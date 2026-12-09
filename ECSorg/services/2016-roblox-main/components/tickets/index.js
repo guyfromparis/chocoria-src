@@ -7,7 +7,7 @@ const useTicketStyles = createUseStyles({
     fontSize: '12px',
   },
   image: {
-    background: `url("/img/img-tickets.png")`,
+    background: 'url("/assets/tix-icon.png") no-repeat center / contain',
     width: '16px',
     height: '16px',
     marginLeft: '0',

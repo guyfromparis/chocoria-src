@@ -8,30 +8,57 @@ const GameDetailsStore = createContainer(() => {
   const [placeDetails, setPlaceDetails] = useState(null);
   const [universeDetails, setUniverseDetails] = useState(null);
   const [servers, setServers] = useState(null);
+  const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
-    // reset our states, then get new details
+    let active = true;
     setMedia(null);
     setPlaceDetails(null);
     setUniverseDetails(null);
+    setLoadError(null);
 
-    if (!details) return;
+    if (!details) return undefined;
 
     multiGetPlaceDetails({
       placeIds: [details.id],
-    }).then(d => setPlaceDetails(d[0]));
+    }).then(places => {
+      if (!places || !places[0]) {
+        throw new Error('Place details were not returned.');
+      }
+      if (active) setPlaceDetails(places[0]);
+    }).catch(error => {
+      console.error('[error] could not load game place details', error);
+      if (active) setLoadError('Game details could not be loaded.');
+    });
+
+    return () => {
+      active = false;
+    };
   }, [details]);
 
   useEffect(() => {
-    if (!placeDetails) return;
+    let active = true;
+    if (!placeDetails) return undefined;
+
     multiGetUniverseDetails({
       universeIds: [placeDetails.universeId],
-    }).then(d => {
-      setUniverseDetails(d[0]);
-      getGameMedia({
-        universeId: d[0].id,
-      }).then(setMedia);
-    })
+    }).then(async universes => {
+      if (!universes || !universes[0]) {
+        throw new Error('Game universe details were not returned.');
+      }
+      const universe = universes[0];
+      const media = await getGameMedia({ universeId: universe.id });
+      if (!active) return;
+      setUniverseDetails(universe);
+      setMedia(media);
+    }).catch(error => {
+      console.error('[error] could not load game universe details', error);
+      if (active) setLoadError('Game information could not be loaded.');
+    });
+
+    return () => {
+      active = false;
+    };
   }, [placeDetails]);
 
   return {
@@ -47,6 +74,8 @@ const GameDetailsStore = createContainer(() => {
 
     media,
     setMedia,
+
+    loadError,
   }
 });
 

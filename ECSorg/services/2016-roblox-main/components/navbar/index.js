@@ -13,30 +13,36 @@ import Search from "./components/search";
 const useNavBarStyles = createUseStyles({
   navbar: {
     backgroundColor: '#f7c8dc',
+    boxSizing: 'border-box',
+    height: '40px',
+    minHeight: '40px',
+    paddingTop: '0',
+    paddingBottom: '0',
+    alignItems: 'center',
+    overflow: 'visible',
+    zIndex: 1000,
     '& a.nav-link:focus, & a.nav-link:hover': {
       color: '#51283b',
     },
-    paddingTop: '6px',
-    paddingBottom: '3px',
   },
   navContainer: {
+    boxSizing: 'border-box',
+    height: '40px',
     maxWidth: '100%!important',
     paddingTop: '0',
     paddingBottom: '0',
-  },
-  leftContainer: {
-
+    alignItems: 'center',
   },
   row: {
     width: '100%',
+    height: '40px',
+    alignItems: 'center',
   },
+  leftContainer: {},
   wrapper: {
-    marginBottom: '40px',
+    height: '40px',
     maxWidth: '100vw',
-    overflow: 'auto',
-    '@media(max-width: 991px)': {
-      marginBottom: '98px',
-    }
+    overflow: 'visible',
   },
 });
 

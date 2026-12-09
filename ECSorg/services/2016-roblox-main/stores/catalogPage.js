@@ -78,6 +78,7 @@ const CatalogPageStore = createContainer(() => {
   const [subCategory, setSubCategory] = useState('');
   const [locked, setLocked] = useState(false);
   const [results, setResults] = useState(null);
+  const [error, setError] = useState(null);
   const [total, setTotal] = useState(null);
   const [nextCursor, setNextCursor] = useState(null);
   const [previousCursor, setPreviousCursor] = useState(null);
@@ -87,7 +88,9 @@ const CatalogPageStore = createContainer(() => {
 
 
   useEffect(() => {
+    let active = true;
     setLocked(true);
+    setError(null);
     let response = null;
     searchCatalog({
       category,
@@ -98,6 +101,9 @@ const CatalogPageStore = createContainer(() => {
       sort,
     })
       .then(result => {
+        if (!active) {
+          return;
+        }
         response = result;
         if (response.data.length === 0) {
           return [];
@@ -105,6 +111,9 @@ const CatalogPageStore = createContainer(() => {
         return getItemDetails(result.data.map(v => v.id));
       })
       .then(assetDetails => {
+        if (!active) {
+          return;
+        }
         let arr = [];
         // do it this way to preserve sort
         for (const item of response.data) {
@@ -118,9 +127,19 @@ const CatalogPageStore = createContainer(() => {
         let total = response._total;
         setTotal(typeof total === 'number' ? total : null);
       })
-      .finally(() => {
-        setLocked(false);
+      .catch(error => {
+        if (active) {
+          setError(error instanceof Error ? error.message : String(error));
+        }
       })
+      .finally(() => {
+        if (active) {
+          setLocked(false);
+        }
+      })
+    return () => {
+      active = false;
+    };
   }, [cursor, sort, category, subCategory, genres, query, limit]);
 
   const clearStatesForNewQuery = () => {
@@ -131,6 +150,7 @@ const CatalogPageStore = createContainer(() => {
   return {
     locked,
     results,
+    error,
     total,
 
     nextCursor,

@@ -43,12 +43,12 @@ const CatalogLegend = props => {
             description: 'Only purchasable by Builders Club members.',
           },
           {
-            image: '/img/limitedOverlay_small.png',
+            image: '/assets/limited-overlay.png',
             title: 'Limited Items',
             description: 'Owners of these discontinued items can re-sell them to other users at any price.',
           },
           {
-            image: '/img/limitedUOverlay_small.png',
+            image: '/assets/limitedunique-overlay.png',
             title: 'Limited Unique Items',
             description: 'A limited supply originally sold by ROBLOX. Each unit is labeled with a serial number. Once sold out, owners can re-sell them to other users.',
           },

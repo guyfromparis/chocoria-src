@@ -8,8 +8,9 @@ const DevelopPage = props => {
   const parsedView = parseInt(id, 10);
   const viewId = parsedView === 100 ? 34 : parsedView || 0;
   const selectedPlaceId = t.string(router.query['selectedPlaceId']) || null;
+  const library = t.string(router.query['Library']) === '1';
 
-  return <Develop id={viewId} selectedPlaceId={selectedPlaceId}/>
+  return <Develop id={viewId} selectedPlaceId={selectedPlaceId} library={library}/>
 }
 
 DevelopPage.getInitialProps = () => {

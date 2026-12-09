@@ -1,98 +1,135 @@
-import React, { useState } from "react";
+import React from "react";
 import { createUseStyles } from "react-jss";
 import AuthenticationStore from "../../../stores/authentication";
 import ActionButton from "../../actionButton";
 import Tickets from "../../tickets";
 import CatalogDetailsPage from "../stores/catalogDetailsPage";
 import CatalogDetailsPageModal from "../stores/catalogDetailsPageModal";
-import BuyItemModal from "./buyItemModal";
-import Robux from "./robux";
-import OffsaleDeadline from "./offsaleDeadline";
 
-const useBestPriceStyles = createUseStyles({
-  text: {
-    fontSize: '14px',
-    marginBottom: '4px',
-    textAlign: 'center',
-    marginTop: '4px',
+const useStyles = createUseStyles({
+  wrapper: {
+    width: '100%',
   },
-  noSellers: {
-    textAlign: 'center',
-    marginTop: '30px',
-    marginBottom: '30px',
+  purchaseRow: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  priceLabel: {
+    boxSizing: 'border-box',
+    width: '110px',
+    flex: '0 0 110px',
+    paddingTop: '6px',
+    color: '#b5b5b5',
+    fontSize: '16px',
+    lineHeight: 1.4,
+  },
+  priceBlock: {
+    flex: '1 1 0',
+    minWidth: 0,
+    paddingTop: '4px',
+  },
+  priceLine: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    minHeight: '32px',
+    color: '#4caf62',
+    fontSize: '26px',
+    lineHeight: 1.2,
+  },
+  robuxIcon: {
+    display: 'inline-block',
+    width: '24px',
+    height: '24px',
+    flex: '0 0 24px',
+    background: 'url("/assets/robux-icon.png") no-repeat center / contain',
+  },
+  ticketLine: {
+    display: 'flex',
+    alignItems: 'center',
+    minHeight: '32px',
+    '& > span:first-child': {
+      width: '24px',
+      height: '24px',
+      margin: 0,
+      backgroundSize: 'contain',
+    },
+    '& > span:last-child': {
+      color: '#4caf62',
+      fontSize: '26px',
+      lineHeight: 1.2,
+    },
+  },
+  resellersLink: {
+    display: 'inline-block',
+    marginTop: '4px',
+    color: '#168cf0',
+    fontSize: '14px',
+    lineHeight: 1.2,
+  },
+  actions: {
+    display: 'flex',
+    flex: '0 0 170px',
+    flexDirection: 'column',
+    gap: '8px',
+  },
+  action: {
+    width: '170px',
+    height: '46px',
+    flex: '0 0 46px',
+    '& button': {
+      boxSizing: 'border-box',
+      width: '170px !important',
+      height: '46px !important',
+      margin: 0,
+      padding: '0 !important',
+      border: '0 !important',
+      borderRadius: '3px !important',
+      background: '#02b757 !important',
+      color: '#fff !important',
+      opacity: '1 !important',
+      fontSize: '24px !important',
+      fontWeight: '400 !important',
+      lineHeight: '44px !important',
+      boxShadow: 'none !important',
+      '&:hover:not(:disabled)': {
+        background: '#00a94f !important',
+      },
+    },
+  },
+  '@media (max-width: 575px)': {
+    purchaseRow: {
+      flexWrap: 'wrap',
+    },
+    priceBlock: {
+      flex: '1 1 calc(100% - 110px)',
+    },
+    actions: {
+      marginTop: '12px',
+      marginLeft: '110px',
+    },
   },
 });
 
-const BestPriceEntry = props => {
-  const s = useBestPriceStyles();
+const BestPrice = props => {
+  const s = useStyles();
   const store = CatalogDetailsPage.useContainer();
   const lowestSeller = store.getPurchaseDetails();
   if (!lowestSeller) {
-    return <p className={s.noSellers}> No one is currently selling this item. </p>
+    return <span>No one is currently selling this item.</span>;
   }
-  const lowestPrice = lowestSeller.price;
-  return <p className={s.text}>
-    <Robux prefix="Best Price: ">{lowestPrice}</Robux>
-  </p>
-}
 
-const useBuyButtonStyles = createUseStyles({
-  wrapper: {
-    width: '100%',
-    border: '1px solid #a7a7a7',
-    background: '#e1e1e1',
-  }
-});
-
-const PrivateSellersCount = props => {
-  const store = CatalogDetailsPage.useContainer();
-  return <p className='mt-0 mb-0 text-center'>
-    <a className='a'>See all private sellers ({store.resellersCount || 0})</a>
-  </p>
-}
-
-const useSaleCountStyles = createUseStyles({
-  text: {
-    color: '#666',
-    fontSize: '12px',
-  }
-})
-
-const SaleCount = props => {
-  const store = CatalogDetailsPage.useContainer();
-  const s = useSaleCountStyles();
-  return <p className={'mt-2 mb-2 text-center ' + s.text}>
-    ( <span className='text-black'>{store.saleCount}</span> Sold)
-  </p>
-}
-
-const OwnedCount = props => {
-  const store = CatalogDetailsPage.useContainer();
-  const s = useSaleCountStyles();
-  if (!store.ownedCopies || store.ownedCopies.length === 0) return null;
-  return <p className={'mt-2 mb-0 text-center ' + s.text}>
-    ( <span className='text-black'>{store.ownedCopies.length}</span> Owned)
-  </p>
-}
-
-const useTicketPriceStyles = createUseStyles({
-  ticketPrice: {
-    width: '100%',
-    height: '23px',
-  },
-});
-
-const PriceTickets = props => {
-  const s = useTicketPriceStyles();
-  const store = CatalogDetailsPage.useContainer();
-
-  return <div className={s.ticketPrice}>
-    <span>Price: </span><Tickets>{store.details.priceTickets}</Tickets>
-  </div>
+  return <div className={s.priceLine}>
+    <span className={s.robuxIcon} aria-hidden='true' />
+    {Number(lowestSeller.price).toLocaleString()}
+  </div>;
 }
 
 const BuyAction = props => {
-  const currency = props.currency; // 1 = Robux, 2 = Tickets
+  const s = useStyles();
+  const currency = props.currency;
   const store = CatalogDetailsPage.useContainer();
   const authenticationStore = AuthenticationStore.useContainer();
   const modalStore = CatalogDetailsPageModal.useContainer();
@@ -100,123 +137,72 @@ const BuyAction = props => {
   const auth = AuthenticationStore.useContainer();
 
   if (store.ownedCopies === null) return null;
+
   const isOwned = store.ownedCopies.length !== 0;
-  const showPriceText = store.details.isForSale;
   const isResaleItem = store.isResellable;
-  const isDisabled = !store.isResellable && !store.details.isForSale ||
-    (isOwned && !store.isResellable) ||
-    (store.isResellable && !productInfo ||
-      store.isResellable && productInfo.sellerId === authenticationStore.userId
-    );
-  const isFree = !isDisabled && store.details.price === 0;
-
+  const isDisabled = !isResaleItem && !store.details.isForSale ||
+    (isOwned && !isResaleItem) ||
+    (isResaleItem && (!productInfo || productInfo.sellerId === authenticationStore.userId));
   const tooltipTitle = isOwned ? 'You already own this item.' : 'This item is not for sale';
-  const actionBuyText = (() => {
-      if (isFree && !isResaleItem)
-        return 'Take One';
 
-      if (currency === 2) {
-        return 'Buy with Tx';
-      }
-      return 'Buy with R$';
-  })();
-
-  if (store.isResellable) {
-    if (!store.allResellers || store.allResellers.length === 0) {
-      return null;
-    }
-  }
-
-  return <div>
-    {showPriceText &&
-      <p className='mb-1 text-center'>
-        {
-          currency === 1 ? <Robux prefix="Price: ">{isFree ? 'FREE' : store.details.price}</Robux> :
-          <PriceTickets />
-        }
-      </p>
-    }
-    <ActionButton onClick={(e) => {
+  return <ActionButton
+    divClassName={s.action}
+    onClick={e => {
       modalStore.openPurchaseModal(store.getPurchaseDetails(), auth.robux, auth.tix, currency);
-    }} label={actionBuyText} disabled={isDisabled} tooltipText={tooltipTitle}/>
-  </div>
+    }}
+    label='Buy'
+    disabled={isDisabled}
+    tooltipText={tooltipTitle}
+  />;
 }
 
-const useOrTabStyles = createUseStyles({
-  wrapper: {
-    borderBottom: '1px solid #a7a7a7',
-    marginBottom: '10px',
-  },
-  label: {
-    padding: '0 10px',
-    marginBottom: 0,
-    width: 'width',
-    textAlign: 'center',
-  },
-  labelBg: {
-    background: '#e1e1e1',
-    position: 'relative',
-    bottom: '-10px',
-  },
-});
-
-const PurchaseWithRobuxOrTicketsLabel = props => {
-  const s = useOrTabStyles();
-  return <div className={s.wrapper}>
-    <p className={s.label}>
-      <span className={s.labelBg}>OR</span>
-    </p>
-  </div>
-}
-
-/**
- * The purchase button
- * @param {*} props 
- */
 const BuyButton = props => {
-  const s = useBuyButtonStyles();
+  const s = useStyles();
   const store = CatalogDetailsPage.useContainer();
   const isResellAsset = store.isResellable;
-  // Show buy button if item has ticket price and no sale price, or if item has sale price
+  const isLimitedItem = store.details.itemRestrictions.includes('Limited') ||
+    store.details.itemRestrictions.includes('LimitedUnique');
+  const productInfo = store.getPurchaseDetails();
+
   const showBuyButton = (() => {
     if (isResellAsset) return true;
-
-    if (store.details.priceTickets) {
-      if (store.details.price === null) {
-        return false;
-      }
-    }
+    if (store.details.priceTickets && store.details.price === null) return false;
     return true;
   })();
-  const showBuyTicketsButton = store.details.priceTickets !== null && !isResellAsset;
-  const showOrTab = !isResellAsset && showBuyButton && showBuyTicketsButton;
-  const hasOffsaleLabel = store.offsaleDeadline !== null && !isResellAsset && (showBuyButton || showBuyTicketsButton);
+  const showBuyTicketsButton = typeof store.details.priceTickets !== 'undefined' &&
+    store.details.priceTickets !== null &&
+    !isResellAsset;
+
+  if (isResellAsset && (!store.allResellers || store.allResellers.length === 0)) {
+    return null;
+  }
 
   return <div className={s.wrapper}>
-    <div>
-      {hasOffsaleLabel ? <OffsaleDeadline offsaleDeadline={store.offsaleDeadline} /> : null}
+    <div className={s.purchaseRow}>
+      <span className={s.priceLabel}>{isLimitedItem ? 'Best Price' : 'Price'}</span>
+      <div className={s.priceBlock}>
+        {isResellAsset
+          ? <BestPrice />
+          : showBuyButton && store.details.isForSale && store.details.price !== null
+            ? <div className={s.priceLine}>
+              <span className={s.robuxIcon} aria-hidden='true' />
+              {Number(store.details.price).toLocaleString()}
+            </div>
+            : null
+        }
+        {!isResellAsset && showBuyTicketsButton &&
+          <div className={s.ticketLine}>
+            <Tickets>{Number(store.details.priceTickets).toLocaleString()}</Tickets>
+          </div>
+        }
+        {isResellAsset && productInfo && <span className={s.resellersLink}>See more Resellers</span>}
+      </div>
+      <div className={s.actions}>
+        {showBuyButton && <BuyAction currency={1} />}
+        {showBuyTicketsButton && <BuyAction currency={2} />}
+      </div>
     </div>
-    <div>
-      {isResellAsset ? <BestPriceEntry details={store.details}/> : null}
-    </div>
-    <div>
-      {!isResellAsset  ? <div className='mt-2'/> : null}
-      {showBuyButton ? <BuyAction currency={1} /> : null}
-    </div>
-    <div>
-      {showOrTab ? <PurchaseWithRobuxOrTicketsLabel /> : null}
-      {showBuyTicketsButton ? <BuyAction currency={2} /> : null}
-    </div>
-    <div>
-      {isResellAsset ? <PrivateSellersCount details={store.details}/> : null}
-    </div>
-    <div>
-      {isResellAsset ? <OwnedCount/> : null}
-    </div>
-    <div>
-      <SaleCount/>
-    </div>
-  </div >
+  </div>;
 }
 
 export default BuyButton;

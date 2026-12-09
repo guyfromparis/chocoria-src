@@ -15,10 +15,6 @@ const pageRewrites = [
     source: '/develop.html',
     destination: '/developLanding',
   },
-  {
-    source: '/catalog.html',
-    destination: '/catalog',
-  },
 ];
 
 module.exports = {
@@ -55,6 +51,11 @@ module.exports = {
   },
   async redirects() {
     return [
+      {
+        source: '/catalog.html',
+        destination: '/catalog',
+        permanent: true,
+      },
       {
         source: '/catalog.aspx',
         destination: '/catalog',

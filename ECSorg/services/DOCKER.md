@@ -22,7 +22,7 @@ In PowerShell, set `$env:FRONTEND_BASE_URL` and `$env:STUDIO_BASE_URL` to those 
 
 Docker Desktop is supported on Intel and Apple silicon Macs. The game-server is pinned to `linux/amd64` because it runs the Windows RCC executable using 32-bit Wine. On Apple silicon, enable Docker Desktop's Rosetta support for x86/amd64 emulation if available; the renderer build and runtime may be slower than on Intel. The other services use their native container architecture.
 
-For public website access, set `FRONTEND_BASE_URL` and `STUDIO_BASE_URL` to `https://sakurarev.cc.cd`, configure `CLOUDFLARE_TUNNEL_TOKEN`, and add a Cloudflare public hostname route for `sakurarev.cc.cd` to `http://proxy:80`. Then start with `docker compose --profile cloudflare up --build -d`. No router port forwarding is needed for the website. This HTTP tunnel does not expose game-client connections or arbitrary TCP/UDP ports.
+For public website access, set `FRONTEND_BASE_URL` and `STUDIO_BASE_URL` to `https://saku.dpdns.org`, configure `CLOUDFLARE_TUNNEL_TOKEN`, and add a Cloudflare public hostname route for `saku.dpdns.org` to `http://proxy:80`. Then start with `docker compose --profile cloudflare up --build -d`. No router port forwarding is needed for the website. This HTTP tunnel does not expose game-client connections or arbitrary TCP/UDP ports.
 
 For local account setup, the Compose stack enables development-only application auto-approval. Applicants must still verify a supported social profile and pass hCaptcha; underage applications are rejected. The first accepted account receives ID `1`, matching `OWNER_USER_ID=1`. Set `LOCAL_AUTO_APPROVE_APPLICATIONS=false` to restore the normal account-age and reputation checks.
 
