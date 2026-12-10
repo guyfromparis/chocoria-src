@@ -9,30 +9,12 @@ import ActionButton from "../../actionButton";
 const useStyles = createUseStyles({
   buttonWrapper: {
     width: '100%',
-    maxWidth: 'none',
-    '& > div': {
-      width: '100%',
-    },
-    '& button': {
-      boxSizing: 'border-box',
-      width: '100% !important',
-      height: '54px !important',
-      padding: '0 !important',
-      border: '0 !important',
-      borderRadius: '3px !important',
-      background: '#02b757 !important',
-      color: '#fff !important',
-      fontSize: '22px !important',
-      fontWeight: '400 !important',
-      lineHeight: '54px !important',
-      boxShadow: 'none !important',
-      '&:hover:not(:disabled)': {
-        background: '#009e4a !important',
-      },
-    },
+    maxWidth: '200px',
   },
   button: {
-    width: '100% !important',
+    width: '100%',
+    paddingTop: '2px',
+    paddingBottom: '4px',
   },
 })
 
@@ -63,14 +45,16 @@ const PlayButton = props => {
       window.location.href = '/RobloxApp/Play?placeId=' + props.placeId;
     }else{
       // TODO: Roblox URI handling here (is this even possible?)
-      alert('Support for joining SAKURA games. on your browser is not implemented. You will have to download the SAKURA Launcher to play this game.');
-      window.location.href = '' + props.placeId + '/--';
+      alert('Support for joining ROBLOX games is not implemented. You will be redirected to ROBLOX to play this game.');
+      window.location.href = 'https://www.roblox.com/games/' + props.placeId + '/--';
     }
   }
 
-  return <div className={s.buttonWrapper}>
-    {error && <p className='text-danger mb-1 mt-1'>{error}</p>}
-    <ActionButton label='Play' className={s.button + ' ' + buttonStyles.buyButton} onClick={onClick}></ActionButton>
+  return <div className='row'>
+    <div className={'col-12 mx-auto ' + s.buttonWrapper}>
+      {error && <p className='text-danger mb-1 mt-1'>{error}</p>}
+      <ActionButton label='Play' className={s.button + ' ' + buttonStyles.buyButton} onClick={onClick}></ActionButton>
+    </div>
   </div>
 }
 

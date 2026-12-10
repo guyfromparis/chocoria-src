@@ -13,7 +13,7 @@ const useNavSideBarStyles = createUseStyles({
   },
   card: {
     width: '175px',
-    background: '#f7c8dc',
+    background: '#883619',
     height: '100vh',
     paddingLeft: '10px',
     paddingRight: '10px',
@@ -23,26 +23,26 @@ const useNavSideBarStyles = createUseStyles({
     paddingTop: '8px',
     paddingBottom: '5px',
     marginBottom: 0,
-    color: '#1e1e1f',
+    color: '#ffeee2',
   },
   divider: {
-    borderBottom: '2px solid #e8a9c2',
+    borderBottom: '2px solid #9a482b',
     height: '2px',
     width: '100%',
   },
   upgradeNowButton: {
     marginTop: '10px',
-    background: '#e8a9c2',
+    background: '#9a482b',
     fontSize: '15px',
     fontWeight: 500,
     width: '100%',
     paddingTop: '8px',
     paddingBottom: '8px',
     textAlign: 'center',
-    color: '#1e1e1f',
+    color: '#ffeee2',
     borderRadius: '4px',
     '&:hover': {
-      background: '#de91ae',
+      background: '#c46646',
     },
   },
 });
@@ -83,6 +83,7 @@ const NavSideBar = props => {
       <LinkEntry name='Trade' url='/My/Trades.aspx' icon='icon-nav-trade' count={authStore.notificationCount.trades} />
       <LinkEntry name='Groups' url='/My/Groups.aspx' icon='icon-nav-group' />
       <LinkEntry name='Forums' url='/Forum/Default.aspx' icon='icon-nav-forum' />
+      <LinkEntry name='Promo Codes' url='/promotions.html' icon='icon-nav-blog' fullPageNavigation />
       <LinkEntry name='Blog' url='/internal/updates' icon='icon-nav-blog' fullPageNavigation />
       <a href='/internal/membership'><p className={s.upgradeNowButton}>Upgrade Now</p></a>
     </div>

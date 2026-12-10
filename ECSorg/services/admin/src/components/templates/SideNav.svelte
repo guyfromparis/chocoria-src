@@ -69,6 +69,12 @@
 			permission: "RunLottery",
 		},
 		{
+			name: "Promo Codes",
+			link: "/admin/promocodes",
+			icon: StarIcon,
+			permission: "ManagePromocodes",
+		},
+		{
 			name: "Feature Flags",
 			link: "/admin/feature-flags",
 			icon: FlagIcon,

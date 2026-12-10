@@ -6,7 +6,7 @@ import {getPermissionsForRoleset, getRoles, getUserGroups} from "../../../servic
 import authentication from "../../../stores/authentication";
 
 const CreationsTab = props => {
-  const selected = developerPages.find(v => v.id === props.id) || developerPages[0];
+  const selected = developerPages.find(v => v.id === props.id && !v.disabled) || developerPages[0];
   if (!selected)
     return null;
 

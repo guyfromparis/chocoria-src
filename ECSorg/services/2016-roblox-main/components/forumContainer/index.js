@@ -7,42 +7,42 @@ const useStyles = createUseStyles({
   forumContainer: {
     minWidth: '900px',
     '& button:not(:disabled)': {
-      background: '#e8a9c2',
-      border: '1px solid #d88daa',
+      background: '#9a482b',
+      border: '1px solid #89371a',
       color: '#1e1e1f',
       '&:hover': {
-        background: '#de91ae',
-        borderColor: '#ca7b99',
+        background: '#c46646',
+        borderColor: '#89371a',
       },
     },
     '& button:focus, & button:focus-visible': {
-      outline: '2px solid #e8a9c2',
+      outline: '2px solid #9a482b',
       outlineOffset: '1px',
-      boxShadow: '0 0 0 3px rgba(232, 169, 194, 0.35)',
+      boxShadow: '0 0 0 3px rgba(136, 54, 25, 0.35)',
     },
     '& button:active': {
-      background: '#e8a9c2',
-      borderColor: '#d88daa',
+      background: '#9a482b',
+      borderColor: '#89371a',
       color: '#1e1e1f',
     },
     '& a:focus-visible': {
-      outline: '2px solid #e8a9c2',
+      outline: '2px solid #9a482b',
       outlineOffset: '1px',
     },
     '& a:active': {
-      color: '#d88daa',
+      color: '#89371a',
     },
     '& input:focus, & textarea:focus': {
-      outline: '2px solid #e8a9c2',
+      outline: '2px solid #9a482b',
       outlineOffset: '1px',
-      borderColor: '#d88daa',
-      boxShadow: '0 0 0 3px rgba(232, 169, 194, 0.35)',
+      borderColor: '#89371a',
+      boxShadow: '0 0 0 3px rgba(136, 54, 25, 0.35)',
     },
     '& select:focus': {
-      outline: '2px solid #e8a9c2',
+      outline: '2px solid #9a482b',
       outlineOffset: '1px',
-      borderColor: '#d88daa',
-      boxShadow: '0 0 0 3px rgba(232, 169, 194, 0.35)',
+      borderColor: '#89371a',
+      boxShadow: '0 0 0 3px rgba(136, 54, 25, 0.35)',
     },
   },
 });

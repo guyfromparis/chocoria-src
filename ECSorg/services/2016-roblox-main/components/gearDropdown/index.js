@@ -5,8 +5,12 @@ const useStyles = createUseStyles({
   box: {
     width: '40px',
     float: 'right',
+    appearance: 'none',
+    borderRadius: '3px',
     border: '1px solid #777777',
     background: 'linear-gradient(0deg, rgba(224,224,224,1) 0%, rgba(255,255,255,1) 100%)',
+    padding: 0,
+    font: 'inherit',
     '&:hover': {
       background: 'linear-gradient(0deg, rgba(203,216,255,1) 0%, rgba(255,255,255,1) 100%)',
     },
@@ -76,9 +80,15 @@ const GearDropdown = props => {
   const [open, setOpen] = useState(false);
 
   return <div className={s.container}>
-    <div className={s.box + ' ' + (open ? s.boxOpen : '')} onClick={() => {
+    <button
+      type='button'
+      className={s.box + ' ' + (open ? s.boxOpen : '')}
+      aria-label='Item settings'
+      aria-haspopup='menu'
+      aria-expanded={open}
+      onClick={() => {
       setOpen(!open);
-    }}>
+      }}>
       <div className={s.gearWrapper}>
         <div className={s.gear}></div>
       </div>
@@ -87,14 +97,14 @@ const GearDropdown = props => {
           ▼
         </div>
       </div>
-    </div>
-    {open && <div className={s.boxDropdown} style={typeof boxDropdownRightAmount !== 'undefined' && { right: boxDropdownRightAmount + 'px' } || undefined}>
+    </button>
+    {open && <div className={s.boxDropdown} role='menu' style={typeof boxDropdownRightAmount !== 'undefined' && { right: boxDropdownRightAmount + 'px' } || undefined}>
       {
         props.options.map((v, i) => {
           if (v.name === 'separator') {
             return <div key={'separator ' + i} className='divider-top'></div>
           }
-          return <a key={v.name} href={v.url || '#'} onClick={v.onClick}>
+          return <a key={v.name} role='menuitem' href={v.url || '#'} onClick={v.onClick}>
             <p className={`mb-0 ${s.boxDropdownEntry}`}>
               {v.name}
             </p>

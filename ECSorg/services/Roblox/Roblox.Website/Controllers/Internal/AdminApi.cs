@@ -7,6 +7,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Dapper;
@@ -2770,6 +2771,55 @@ Thank you for your understanding,
         {
             asset_id = assetId,
         });
+    }
+
+    [HttpGet("promocodes/list"), StaffFilter(Access.ManagePromocodes)]
+    public async Task<IEnumerable<dynamic>> GetPromoCodes()
+    {
+        return await db.QueryAsync(
+            "SELECT id, code, currency_type AS currency, amount, max_uses AS \"maxUses\", uses, is_active AS \"isActive\", created_at AS \"createdAt\" FROM promo_code ORDER BY id DESC");
+    }
+
+    [HttpPost("promocodes/create"), StaffFilter(Access.ManagePromocodes)]
+    public async Task<IActionResult> CreatePromoCode([Required, FromBody] CreatePromoCodeRequest request)
+    {
+        var currency = request.currency?.Trim();
+        if (currency != "Robux" && currency != "Tickets")
+            return BadRequest(new { message = "Currency must be Robux or Tickets." });
+        if (request.amount is < 1 or > 10000000)
+            return BadRequest(new { message = "Reward must be between 1 and 10,000,000." });
+        if (request.maxUses is < 1 or > 1000000)
+            return BadRequest(new { message = "Uses must be between 1 and 1,000,000." });
+
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var code = $"CHOCO-{Convert.ToHexString(RandomNumberGenerator.GetBytes(6))}";
+            var createdCode = await db.QuerySingleOrDefaultAsync<string>(
+                "INSERT INTO promo_code (code, currency_type, amount, max_uses, created_by) VALUES (:code, :currency, :amount, :maxUses, :createdBy) ON CONFLICT (code) DO NOTHING RETURNING code",
+                new
+                {
+                    code,
+                    currency,
+                    amount = request.amount,
+                    maxUses = request.maxUses,
+                    createdBy = userSession.userId,
+                });
+            if (createdCode != null)
+                return Ok(new { code = createdCode });
+        }
+
+        throw new Exception("Could not generate a unique promo code.");
+    }
+
+    [HttpPost("promocodes/{id:long}/deactivate"), StaffFilter(Access.ManagePromocodes)]
+    public async Task<IActionResult> DeactivatePromoCode(long id)
+    {
+        var changed = await db.ExecuteAsync(
+            "UPDATE promo_code SET is_active = FALSE WHERE id = :id AND is_active = TRUE",
+            new { id });
+        if (changed == 0)
+            return NotFound(new { message = "Promo code not found or already inactive." });
+        return Ok();
     }
 
     private Regex matchAssetThumbRegex = new Regex("\\/images\\/thumbnails\\/([a-zA-Z0-9]+)", RegexOptions.Compiled);

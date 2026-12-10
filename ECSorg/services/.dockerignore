@@ -5,6 +5,8 @@ api/node_modules
 Roblox/**/bin
 Roblox/**/obj
 admin/node_modules
+2016-roblox-main/node_modules
+2016-roblox-main/.next
 # unused services
 2021-roblox
 AssetValidationService

@@ -1013,13 +1013,13 @@ public class UsersService : ServiceBase, IService
             {
                 user_id = userId,
                 balance_tickets = 0,
-                balance_robux = 1000,
+                balance_robux = 100,
             });
 
             // First transaction
             await InsertAsync("user_transaction", new
             {
-                amount = 1000,
+                amount = 100,
                 type = PurchaseType.BuildersClubStipend,
                 currency_type = 1,
                 user_id_one = userId,
@@ -1045,6 +1045,11 @@ public class UsersService : ServiceBase, IService
             {
                 await CreateUserAsset(userId, id);
             }
+
+            using var assets = ServiceProvider.GetOrCreate<AssetsService>(this);
+            var starterPlace = await assets.CreateStarterPlace(userId, username);
+            using var games = ServiceProvider.GetOrCreate<GamesService>(this);
+            await games.CreateUniverse(starterPlace.placeId);
 
             return new UserId
             {

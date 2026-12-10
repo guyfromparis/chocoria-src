@@ -97,9 +97,10 @@ public class AssetsService : ServiceBase, IService
     }
 
     private async Task<string> UploadAssetContent(Stream content, string? directory = null,
-        string? extension = null)
+        string? extension = null, bool bypassUploadContentFeatureCheck = false)
     {
-        FeatureFlags.FeatureCheck(FeatureFlag.UploadContentEnabled);
+        if (!bypassUploadContentFeatureCheck)
+            FeatureFlags.FeatureCheck(FeatureFlag.UploadContentEnabled);
         directory ??= Configuration.StorageDirectory;
 
         // validation
@@ -921,7 +922,8 @@ public class AssetsService : ServiceBase, IService
     public async Task<Dto.Assets.CreateResponse> CreateAsset(string name, string? description, long creatorUserId,
         CreatorType creatorType, long creatorId, Stream? content, Models.Assets.Type assetType,
         Models.Assets.Genre genre, Models.Assets.ModerationStatus moderationStatus, DateTime? createdAt = null,
-        DateTime? updatedAt = null, long? robloxAssetId = 0, bool disableRender = false, long? contentId = null, long? assetIdOverride = null)
+        DateTime? updatedAt = null, long? robloxAssetId = 0, bool disableRender = false, long? contentId = null,
+        long? assetIdOverride = null, bool bypassUploadContentFeatureCheck = false)
     {
         // Validation
         ValidateNameAndDescription(name, description);
@@ -929,7 +931,8 @@ public class AssetsService : ServiceBase, IService
         string? contentKey = null;
         if (content != null && contentId == null)
         {
-            contentKey = await UploadAssetContent(content, Configuration.AssetDirectory);
+            contentKey = await UploadAssetContent(content, Configuration.AssetDirectory,
+                bypassUploadContentFeatureCheck: bypassUploadContentFeatureCheck);
         }
         else if (assetType == Type.Package || (content == null && contentId != null))
         {
@@ -1073,12 +1076,25 @@ public class AssetsService : ServiceBase, IService
     public async Task<CreatePlaceResponse> CreatePlace(long creatorId, CreatorType creatorType, long creatorUserId)
     {
         FeatureFlags.FeatureCheck(FeatureFlag.UploadContentEnabled);
+        return await CreatePlaceInternal(creatorId, creatorType, creatorUserId, "Place", null, false);
+    }
+
+    public async Task<CreatePlaceResponse> CreateStarterPlace(long userId, string username)
+    {
+        return await CreatePlaceInternal(userId, CreatorType.User, userId, $"{username}'s Place",
+            "This is your very first Roblox creation. Check it out, then make it your own with Roblox Studio!", true);
+    }
+
+    private async Task<CreatePlaceResponse> CreatePlaceInternal(long creatorId, CreatorType creatorType,
+        long creatorUserId, string name, string? description, bool bypassUploadContentFeatureCheck)
+    {
         var basePlateLocation = Configuration.PublicDirectory + "/Baseplate.rbxl";
         await using var basePlateFile = new FileStream(basePlateLocation, FileMode.Open, FileAccess.Read,
             FileShare.ReadWrite,
             default, FileOptions.Asynchronous);
-        var place = await CreateAsset("Place", null, creatorUserId, creatorType, creatorId, basePlateFile,
-            Type.Place, Genre.All, ModerationStatus.ReviewApproved, DateTime.UtcNow, DateTime.UtcNow);
+        var place = await CreateAsset(name, description, creatorUserId, creatorType, creatorId, basePlateFile,
+            Type.Place, Genre.All, ModerationStatus.ReviewApproved, DateTime.UtcNow, DateTime.UtcNow,
+            bypassUploadContentFeatureCheck: bypassUploadContentFeatureCheck);
         return new()
         {
             placeId = place.assetId,

@@ -41,6 +41,7 @@ import AbuseReports from "./pages/AbuseReports.svelte";
 import ResolveAsset from "./pages/ResolveAsset.svelte";
 import Permissions from "./pages/Permissions.svelte";
 import ForceApplication from "./pages/ForceApplication.svelte";
+import PromoCodes from "./pages/PromoCodes.svelte";
 	// import 'bootstrap';
 
 	var pushState = history.pushState;
@@ -162,6 +163,9 @@ import ForceApplication from "./pages/ForceApplication.svelte";
 		</Route>
 		<Route path="/admin/reports">
 			<AbuseReports />
+		</Route>
+		<Route path="/admin/promocodes">
+			<PromoCodes />
 		</Route>
 		<Route path="/admin/resolve-url">
 			<ResolveAsset />

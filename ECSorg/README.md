@@ -1,8 +1,6 @@
-# FYI
-I no longer work on this project. I now work on Sqarin, a new 2017 revival. You can play it here at https://www.sqarin.com. I would not recommend joining any public revivals using this code, you'd be better off hosting it yourself.
+# Chocoria
 
-# ECS
-Economy Simulator is a ROBLOX revival that allows you to Relive Roblox 2016.
+Chocoria is an independent, self-hostable revival inspired by the 2016 Roblox experience. It is not affiliated with Roblox Corporation.
 
 ## Run on macOS with Docker Desktop
 
@@ -25,9 +23,11 @@ Docker Compose handles the ports and private networking between the website, fro
 
 To expose the site through Cloudflare Tunnel:
 1. Copy `services/.env.example` to `services/.env`.
-2. Set `FRONTEND_BASE_URL` to the public HTTPS URL for your site and set `CLOUDFLARE_TUNNEL_TOKEN` to your tunnel token. Keep the token private.
-3. Configure the tunnel's public hostname to forward to `http://proxy:80`.
-4. From `services`, start the stack with `docker compose --profile cloudflare up --build -d`.
+2. In the Cloudflare dashboard, create a tunnel and copy its token into `CLOUDFLARE_TUNNEL_TOKEN` in `services/.env`. Keep the token private.
+3. Set both `FRONTEND_BASE_URL` and `STUDIO_BASE_URL` in `services/.env` to your public HTTPS URL (for example, `https://your-domain.example`).
+4. Add a public hostname to the tunnel for that same domain and route it to `http://proxy:80`.
+5. Before exposing the site, set `ASPNETCORE_ENVIRONMENT=Production`, `LOCAL_AUTO_APPROVE_APPLICATIONS=false`, and `LOCAL_DIRECT_SIGNUP=false` in `services/.env`, and replace all local-only passwords and authorization tokens with unique secrets.
+6. From `services`, start the stack with `docker compose --profile cloudflare up --build -d`.
 
 The tunnel reaches only the Nginx proxy. Asset validation and thumbnail/avatar rendering continue to use their internal service URLs and are not exposed through Cloudflare. This HTTP hostname setup does not publish game-client connections or arbitrary TCP/UDP ports; public gameplay needs a separate exposure method that supports its required protocol.
 

@@ -10,7 +10,7 @@ const useLimitedOverlayStyles = createUseStyles({
 
 const LimitedUniqueOverlay = props => {
   const s = useLimitedOverlayStyles();
-  return <img src='/assets/limitedunique-overlay.png' className={s.overlay}></img>
+  return <img src='/img/limitedUOverlay_small.png' className={s.overlay}></img>
 }
 
 export default LimitedUniqueOverlay;

@@ -60,8 +60,8 @@ function RobloxApp({ Component, pageProps }) {
     <Head>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin={''} />
-      <title>{pageProps.title || 'Sakura'}</title>
-      <link rel='icon' type="image/vnd.microsoft.icon" href='/favicon.ico' />
+      <title>{pageProps.title || 'Chocoria'}</title>
+      <link rel='icon' href='/favicon.ico' />
       <meta name='viewport' content='width=device-width, initial-scale=1' />
     </Head>
     <AuthenticationStore.Provider>

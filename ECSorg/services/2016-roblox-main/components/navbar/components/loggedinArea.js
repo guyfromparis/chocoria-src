@@ -54,7 +54,7 @@ const SettingsDropdown = props => {
 
 const useLoginAreaStyles = createUseStyles({
   text: {
-    color: '#51283b',
+    color: '#ffeee2',
     fontWeight: 400,
     fontSize: '16px',
     borderBottom: 0,
@@ -65,11 +65,11 @@ const useLoginAreaStyles = createUseStyles({
     display: 'inline',
   },
   link: {
-    color: '#51283b',
+    color: '#ffeee2',
     textDecoration: 'none',
     padding: '4px 8px',
     '&:hover': {
-      color: '#51283b',
+      color: '#ffeee2',
       background: 'rgba(25,25,25,0.1)',
       cursor: 'pointer',
       borderRadius: '4px',

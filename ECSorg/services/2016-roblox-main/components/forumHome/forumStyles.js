@@ -5,7 +5,7 @@ const useForumStyles = createUseStyles({
 
   },
   headerRow: {
-    background: '#e8a9c2',
+    background: '#9a482b',
     '& th': {
       fontSize: '1.25rem',
       color: '#1e1e1f',
@@ -18,7 +18,7 @@ const useForumStyles = createUseStyles({
   bodyRow: {
     background: '#f9f9f9',
     '&:hover': {
-      background: '#fbeaf0',
+      background: '#f4e8d9',
     },
   },
   lastPostHeader: {

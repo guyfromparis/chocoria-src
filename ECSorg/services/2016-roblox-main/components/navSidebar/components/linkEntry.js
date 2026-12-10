@@ -21,16 +21,16 @@ const useStyles = createUseStyles({
     },
   },
   link: {
-    color: 'inherit',
+    color: '#ffeee2',
   },
   countWrapper: {
     float: 'right',
     paddingTop: '5px',
   },
   count: {
-    background: '#e8a9c2',
-    border: '1px solid #d88daa',
-    color: '#1e1e1f',
+    background: '#9a482b',
+    border: '1px solid #89371a',
+    color: '#ffeee2',
     borderRadius: '10px',
     padding: '2px 7px',
   },

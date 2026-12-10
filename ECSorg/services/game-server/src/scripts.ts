@@ -23,10 +23,9 @@ const scripts: Record<string, string> = {
 
 for (const s in scripts) {
 	scripts[s] = scripts[s]
-		// keep RCC asset and API requests inside the configured website host
-		.replace(/https?:\/\/economy-simulator\.org/gi, conf.baseUrl)
 		// set base url
 		.replace(/local url = "base_url"/g, `local url = "${conf.baseUrl}"`)
+		.replace(/local url = "http:\/\/localhost";/g, `local url = "${conf.baseUrl}";`)
 		// set access key
 		.replace(/_AUTHORIZATION_STRING_/g, conf.authorization.replace('"', '\\"'))
 		.replace(/RCC_ASSET_URL/g, `${rccAssetUrl}?id=%d`)

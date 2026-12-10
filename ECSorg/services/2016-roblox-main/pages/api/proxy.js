@@ -9,22 +9,22 @@ const UrlUtilities = (() => {
       return baseDomainParsed.domain + '.' + baseDomainParsed.topLevelDomains.join('.');
     } else if (baseDomainParsed.type === ParseResultType.Ip) {
       return baseDomainParsed.hostname;
-      console.log(baseDomainParsed.hostname)
-    }else if (baseDomainParsed.type === ParseResultType.Reserved) {
-      if (baseDomainParsed.hostname === 'economy-simulator.org') {
-        return 'economy-simulator.org';
+    } else if (baseDomainParsed.type === ParseResultType.Reserved) {
+      const hostname = baseDomainParsed.hostname.toLowerCase();
+      if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
+        return hostname;
       }
-      throw new Error('The only allowed reserved domain type is economy-simulator.org, got ' + baseDomainParsed.hostname);
+      throw new Error('Unsupported reserved hostname: ' + hostname);
     } else {
       //throw new Error('Unsupported domain type: ' + baseDomainParsed.type);
     }
   }
-  const baseWithDomainAndTld = getDomainFromUrl(getBaseUrl())
-
   return {
-    isSafe: (rawUrl) => {
-      const parsedWithDomainAndTld = getDomainFromUrl(rawUrl)
-      return parsedWithDomainAndTld === baseWithDomainAndTld;
+    isSafe: (rawUrl, baseUrl = getBaseUrl() || getConfig().publicRuntimeConfig.backend.baseUrl) => {
+        if (!baseUrl || typeof rawUrl !== 'string') return false;
+        const parsedWithDomainAndTld = getDomainFromUrl(rawUrl);
+        const baseDomain = getDomainFromUrl(baseUrl);
+        return parsedWithDomainAndTld === baseDomain;
     },
   }
 })();
@@ -33,7 +33,7 @@ const actualHandler = async (req, res) => {
   const fullUrl = req.query.url;
   // Right now we just validate the URL. 
   // A safer approach might be to just send the parts of the URL (query params, path, api site) to this handler, then construct the correct URL here.
-  const isUrlSafe = UrlUtilities.isSafe(fullUrl);// typeof fullUrl === 'string' && fullUrl.toLowerCase().startsWith(getBaseUrl())
+  const isUrlSafe = UrlUtilities.isSafe(fullUrl, `http://${req.headers.host}`);
 
   if (getConfig().publicRuntimeConfig.backend.proxyEnabled !== true || !isUrlSafe) {
     return res.status(500).json({
@@ -65,15 +65,15 @@ const actualHandler = async (req, res) => {
       headers: requestHeaders,
       validateStatus: () => true,
     });
+    const cookieDomain = req.headers.host ? new URL(`http://${req.headers.host}`).hostname : null;
     for (const item of Object.getOwnPropertyNames(result.headers)) {
       let value = result.headers[item];
-      if (item === 'set-cookie') {
-        // TODO: "localhost" needs to be configurable
+      if (item === 'set-cookie' && cookieDomain) {
         if (typeof value === 'string') {
-          value = value.replace(/roblox\.com/g, 'saku.dpdns.org');
+          value = value.replace(/roblox\.com/gi, cookieDomain);
         } else {
           value.forEach((v, i, arr) => {
-            arr[i] = v.replace(/roblox\.com/g, 'saku.dpdns.org');
+            arr[i] = v.replace(/roblox\.com/gi, cookieDomain);
           });
         }
       }

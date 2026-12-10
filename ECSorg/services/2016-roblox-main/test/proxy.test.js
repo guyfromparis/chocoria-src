@@ -22,6 +22,14 @@ describe('UrlUtilities.IsSafe()', () => {
     const result = UrlUtilities.isSafe('https://api.roblox.com/test/goodUrl');
     expect(result).eq(true);
   });
+  it('must allow the configured local hostname', () => {
+    const result = UrlUtilities.isSafe('http://roblox.localhost:3000/api', 'http://roblox.localhost:8080');
+    expect(result).eq(true);
+  });
+  it('must reject a different hostname from the configured local site', () => {
+    const result = UrlUtilities.isSafe('http://example.localhost:3000/api', 'http://roblox.localhost:8080');
+    expect(result).eq(false);
+  });
   it('must return that a similar but invalid url is NOT safe', () => {
     for (const item of ['https://www.robloxlabs.com/test/badUrl', 'https://www.roblox.co/test/badUrl', 'https://www.roblox-com.com/test/badUrl']) {
       const result = UrlUtilities.isSafe(item);

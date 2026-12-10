@@ -10,6 +10,15 @@ const useCatalogLegendStyles = createUseStyles({
 });
 
 const useLegendStyles = createUseStyles({
+  entry: {
+    marginBottom: '12px',
+  },
+  image: {
+    display: 'block',
+    height: 'auto',
+    maxWidth: '100%',
+    marginBottom: '4px',
+  },
   title: {
     fontWeight: 600,
     marginBottom: 0,
@@ -23,8 +32,8 @@ const useLegendStyles = createUseStyles({
 
 const LegendEntry = props => {
   const s = useLegendStyles();
-  return <div>
-    <img src={props.image}></img>
+  return <div className={s.entry}>
+    <img className={s.image} src={props.image} alt={props.title}/>
     <p className={s.title}>{props.title}</p>
     <p className={s.desc}>{props.description}</p>
   </div>
@@ -43,12 +52,12 @@ const CatalogLegend = props => {
             description: 'Only purchasable by Builders Club members.',
           },
           {
-            image: '/assets/limited-overlay.png',
+            image: '/img/limitedOverlay_small.png',
             title: 'Limited Items',
             description: 'Owners of these discontinued items can re-sell them to other users at any price.',
           },
           {
-            image: '/assets/limitedunique-overlay.png',
+            image: '/img/limitedUOverlay_small.png',
             title: 'Limited Unique Items',
             description: 'A limited supply originally sold by ROBLOX. Each unit is labeled with a serial number. Once sold out, owners can re-sell them to other users.',
           },

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Redeem SAKURA Promotions</title>
+    <title>Redeem Chocoria Promotions</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600" rel="stylesheet">
@@ -118,6 +118,20 @@
         line-height: 1.2;
       }
 
+      .redeem-message {
+        min-height: 20px;
+        margin: 8px 0 0;
+        font-size: 14px;
+      }
+
+      .redeem-message.error {
+        color: #b42318;
+      }
+
+      .redeem-message.success {
+        color: #287a35;
+      }
+
       @media (max-width: 760px) {
         .promotion-page {
           width: min(calc(100% - 32px), 520px);
@@ -147,22 +161,71 @@
   </head>
   <body>
     <main class="promotion-page">
-      <h1>Redeem SAKURA Promotions</h1>
+      <h1>Redeem Chocoria Promotions</h1>
       <div class="promotion-columns">
         <section class="instructions" aria-labelledby="how-to-use">
           <h2 id="how-to-use">How to Use</h2>
-          <p>Have you received a SAKURA promotional code from one of our many events or give-aways?</p>
+          <p>Have you received a Chocoria promotional code from one of our events or giveaways?</p>
           <p>This is the place to claim your goods. Enter the promotional code in the section to the right.</p>
           <p class="expiry-note">Promotional codes may expire, or only be active for a short period of time.</p>
         </section>
         <section class="code-entry" aria-labelledby="enter-code">
           <label id="enter-code" for="promotion-code">Enter Your Code:</label>
-          <form action="#" method="get">
-            <input id="promotion-code" name="code" type="text" aria-label="Promotional code">
-            <button type="submit">Redeem</button>
+          <form id="promotion-form">
+            <input id="promotion-code" name="code" type="text" maxlength="32" aria-label="Promotional code" required>
+            <button id="redeem-button" type="submit">Redeem</button>
           </form>
+          <p id="redeem-message" class="redeem-message" aria-live="polite"></p>
         </section>
       </div>
     </main>
+    <script>
+      const form = document.getElementById('promotion-form');
+      const codeInput = document.getElementById('promotion-code');
+      const submitButton = document.getElementById('redeem-button');
+      const message = document.getElementById('redeem-message');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const code = codeInput.value.trim();
+        if (!code) return;
+
+        submitButton.disabled = true;
+        message.textContent = '';
+        message.className = 'redeem-message';
+        try {
+          let csrfToken = '';
+          let response = await fetch('/apisite/promotions/v1/redeem', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ code }),
+          });
+          if (response.status === 403 && response.headers.get('x-csrf-token')) {
+            csrfToken = response.headers.get('x-csrf-token');
+            response = await fetch('/apisite/promotions/v1/redeem', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+              body: JSON.stringify({ code }),
+            });
+          }
+
+          const result = await response.json();
+          if (!response.ok) {
+            const details = result.errors && result.errors[0] && result.errors[0].message;
+            throw new Error(result.message || details || 'Unable to redeem this code.');
+          }
+          message.textContent = result.message;
+          message.classList.add('success');
+          codeInput.value = '';
+        } catch (error) {
+          message.textContent = error.message || 'Unable to redeem this code.';
+          message.classList.add('error');
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    </script>
   </body>
 </html>

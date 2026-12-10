@@ -23,6 +23,13 @@ public class TestBase
     static TestBase()
     {
         Roblox.Configuration.SignupAssetIds = new List<long>();
+        var testAssetsDirectory = Path.Combine(Path.GetTempPath(), "roblox-integration-test-assets");
+        Roblox.Configuration.PublicDirectory = Path.Combine(testAssetsDirectory, "public");
+        Roblox.Configuration.AssetDirectory = Path.Combine(testAssetsDirectory, "assets") + Path.DirectorySeparatorChar;
+        Directory.CreateDirectory(Roblox.Configuration.PublicDirectory);
+        Directory.CreateDirectory(Roblox.Configuration.AssetDirectory);
+        File.WriteAllBytes(Path.Combine(Roblox.Configuration.PublicDirectory, "Baseplate.rbxl"),
+            new byte[] { 0x52, 0x42, 0x58, 0x4C });
         // DB
         Console.WriteLine("Configure db...");
         Roblox.Services.Database.Configure("Database=roblox_integration_test; Username=roblox_integration_test_user; Password=docker; Host=postgres; Port=5432;");

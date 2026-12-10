@@ -4,7 +4,7 @@ import StaticPageFrame from "../components/staticPageFrame";
 const DevelopLandingPage = () => <StaticPageFrame src="/develop-content.html" title="ROBLOX Developer"/>;
 
 DevelopLandingPage.getInitialProps = () => ({
-  title: 'Develop - Sakura',
+  title: 'Develop - Chocoria',
 });
 
 export default DevelopLandingPage;

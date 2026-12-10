@@ -21,6 +21,7 @@ const developerPages = [
     id: 10,
     name: 'Models',
     url: '/develop?View=10',
+    disabled: true,
     element: props => <Clothing id={10} {...props}/>,
   },
   {
@@ -65,6 +66,7 @@ const developerPages = [
     id: 40,
     name: 'Meshes',
     url: '/develop?View=40',
+    disabled: true,
     element: props => <Clothing id={40} {...props}/>,
   },
   {
@@ -101,6 +103,7 @@ const developerPages = [
     id: 38,
     name: 'Plugins',
     url: '/develop?View=38',
+    disabled: true,
     element: props => <Clothing id={38} {...props}/>,
   },
 ];
