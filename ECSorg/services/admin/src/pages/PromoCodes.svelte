@@ -7,6 +7,8 @@
 	type PromoCode = {
 		id: number;
 		code: string;
+		rewardType: "Currency" | "Hat";
+		assetId: number | null;
 		currency: "Robux" | "Tickets";
 		amount: number;
 		maxUses: number;
@@ -17,7 +19,10 @@
 
 	let codes: PromoCode[] = [];
 	let currency: "Robux" | "Tickets" = "Robux";
+	let rewardType: "Currency" | "Hat" = "Currency";
+	let code = "";
 	let amount = 100;
+	let assetId: number | null = null;
 	let maxUses = 1;
 	let createdCode = "";
 	let errorMessage = "";
@@ -53,8 +58,11 @@
 		busy = true;
 		try {
 			const response = await request.post<{ code: string }>("/promocodes/create", {
-				currency,
-				amount: Number(amount),
+				code: code.trim() || null,
+				rewardType,
+				currency: rewardType === "Currency" ? currency : null,
+				amount: rewardType === "Currency" ? Number(amount) : 0,
+				assetId: rewardType === "Hat" ? Number(assetId) : null,
 				maxUses: Number(maxUses),
 			});
 			createdCode = response.data.code;
@@ -100,22 +108,40 @@
 	{/if}
 
 	<form class="row g-3 mb-4" on:submit={createCode}>
+		<div class="col-md-4">
+			<label class="form-label" for="code">Custom code (optional)</label>
+			<input class="form-control" id="code" type="text" maxlength="32" bind:value={code} placeholder="e.g. DSORRYFORDELAY" disabled={busy}>
+		</div>
 		<div class="col-md-3">
-			<label class="form-label" for="currency">Reward currency</label>
-			<select class="form-select" id="currency" bind:value={currency} disabled={busy}>
-				<option value="Robux">Robux</option>
-				<option value="Tickets">Tix</option>
+			<label class="form-label" for="reward-type">Reward type</label>
+			<select class="form-select" id="reward-type" bind:value={rewardType} disabled={busy}>
+				<option value="Currency">Currency</option>
+				<option value="Hat">Hat by asset ID</option>
 			</select>
 		</div>
-		<div class="col-md-3">
-			<label class="form-label" for="amount">Reward amount (1-10,000,000)</label>
-			<input class="form-control" id="amount" type="number" min="1" max="10000000" step="1" bind:value={amount} required disabled={busy}>
-		</div>
+		{#if rewardType === "Currency"}
+			<div class="col-md-2">
+				<label class="form-label" for="currency">Currency</label>
+				<select class="form-select" id="currency" bind:value={currency} disabled={busy}>
+					<option value="Robux">Robux</option>
+					<option value="Tickets">Tix</option>
+				</select>
+			</div>
+			<div class="col-md-3">
+				<label class="form-label" for="amount">Reward (1-10,000,000)</label>
+				<input class="form-control" id="amount" type="number" min="1" max="10000000" step="1" bind:value={amount} required disabled={busy}>
+			</div>
+		{:else}
+			<div class="col-md-3">
+				<label class="form-label" for="asset-id">Hat asset ID</label>
+				<input class="form-control" id="asset-id" type="number" min="1" step="1" bind:value={assetId} required disabled={busy}>
+			</div>
+		{/if}
 		<div class="col-md-3">
 			<label class="form-label" for="max-uses">Maximum redemptions</label>
 			<input class="form-control" id="max-uses" type="number" min="1" max="1000000" step="1" bind:value={maxUses} required disabled={busy}>
 		</div>
-		<div class="col-md-3 d-flex align-items-end">
+		<div class="col-md-3">
 			<button class="btn btn-primary" type="submit" disabled={busy || !hasPermission}>Create promo code</button>
 		</div>
 	</form>
@@ -137,7 +163,7 @@
 				{#each codes as code (code.id)}
 					<tr>
 						<td><code>{code.code}</code></td>
-						<td>{code.amount.toLocaleString()} {code.currency === "Tickets" ? "Tix" : code.currency}</td>
+						<td>{code.rewardType === "Hat" ? `Hat asset #${code.assetId}` : `${code.amount.toLocaleString()} ${code.currency === "Tickets" ? "Tix" : code.currency}`}</td>
 						<td>{code.uses} / {code.maxUses}</td>
 						<td>{new Date(code.createdAt).toLocaleString()}</td>
 						<td>{!code.isActive ? "Inactive" : code.uses >= code.maxUses ? "Exhausted" : "Active"}</td>

@@ -2777,35 +2777,73 @@ Thank you for your understanding,
     public async Task<IEnumerable<dynamic>> GetPromoCodes()
     {
         return await db.QueryAsync(
-            "SELECT id, code, currency_type AS currency, amount, max_uses AS \"maxUses\", uses, is_active AS \"isActive\", created_at AS \"createdAt\" FROM promo_code ORDER BY id DESC");
+            "SELECT id, code, reward_type AS \"rewardType\", reward_asset_id AS \"assetId\", currency_type AS currency, amount, max_uses AS \"maxUses\", uses, is_active AS \"isActive\", created_at AS \"createdAt\" FROM promo_code ORDER BY id DESC");
     }
 
     [HttpPost("promocodes/create"), StaffFilter(Access.ManagePromocodes)]
     public async Task<IActionResult> CreatePromoCode([Required, FromBody] CreatePromoCodeRequest request)
     {
-        var currency = request.currency?.Trim();
-        if (currency != "Robux" && currency != "Tickets")
-            return BadRequest(new { message = "Currency must be Robux or Tickets." });
-        if (request.amount is < 1 or > 10000000)
-            return BadRequest(new { message = "Reward must be between 1 and 10,000,000." });
+        var rewardType = request.rewardType?.Trim();
+        if (rewardType != "Currency" && rewardType != "Hat")
+            return BadRequest(new { message = "Reward type must be Currency or Hat." });
+
+        var currency = rewardType == "Currency" ? request.currency?.Trim() : "Item";
+        long amount;
+        long? assetId = null;
+        if (rewardType == "Currency")
+        {
+            if (currency != "Robux" && currency != "Tickets")
+                return BadRequest(new { message = "Currency must be Robux or Tickets." });
+            if (request.amount is < 1 or > 10000000)
+                return BadRequest(new { message = "Reward must be between 1 and 10,000,000." });
+            amount = request.amount;
+        }
+        else
+        {
+            if (request.assetId is not > 0)
+                return BadRequest(new { message = "Enter a valid hat asset ID." });
+
+            Roblox.Dto.Assets.MultiGetEntry hat;
+            try
+            {
+                hat = await services.assets.GetAssetCatalogInfo(request.assetId.Value);
+            }
+            catch (Roblox.Services.Exceptions.RecordNotFoundException)
+            {
+                return BadRequest(new { message = "The hat asset ID was not found." });
+            }
+            if (hat.assetType != Type.Hat || hat.moderationStatus != ModerationStatus.ReviewApproved)
+                return BadRequest(new { message = "The asset ID must belong to an approved hat." });
+            assetId = request.assetId.Value;
+            amount = 0;
+        }
+
         if (request.maxUses is < 1 or > 1000000)
             return BadRequest(new { message = "Uses must be between 1 and 1,000,000." });
 
+        var code = request.code?.Trim().ToUpperInvariant();
+        if (!string.IsNullOrEmpty(code) && !Regex.IsMatch(code, "^[A-Z0-9][A-Z0-9_-]{2,31}$"))
+            return BadRequest(new { message = "Custom codes must be 3-32 letters, numbers, hyphens, or underscores." });
+
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            var code = $"CHOCO-{Convert.ToHexString(RandomNumberGenerator.GetBytes(6))}";
+            var generatedCode = code ?? $"CHOCO-{Convert.ToHexString(RandomNumberGenerator.GetBytes(6))}";
             var createdCode = await db.QuerySingleOrDefaultAsync<string>(
-                "INSERT INTO promo_code (code, currency_type, amount, max_uses, created_by) VALUES (:code, :currency, :amount, :maxUses, :createdBy) ON CONFLICT (code) DO NOTHING RETURNING code",
+                "INSERT INTO promo_code (code, currency_type, amount, max_uses, created_by, reward_type, reward_asset_id) VALUES (:code, :currency, :amount, :maxUses, :createdBy, :rewardType, :assetId) ON CONFLICT (code) DO NOTHING RETURNING code",
                 new
                 {
-                    code,
+                    code = generatedCode,
                     currency,
-                    amount = request.amount,
+                    amount,
                     maxUses = request.maxUses,
                     createdBy = userSession.userId,
+                    rewardType = rewardType,
+                    assetId,
                 });
             if (createdCode != null)
                 return Ok(new { code = createdCode });
+            if (code != null)
+                return Conflict(new { message = "That promo code already exists." });
         }
 
         throw new Exception("Could not generate a unique promo code.");

@@ -83,7 +83,7 @@ const NavSideBar = props => {
       <LinkEntry name='Trade' url='/My/Trades.aspx' icon='icon-nav-trade' count={authStore.notificationCount.trades} />
       <LinkEntry name='Groups' url='/My/Groups.aspx' icon='icon-nav-group' />
       <LinkEntry name='Forums' url='/Forum/Default.aspx' icon='icon-nav-forum' />
-      <LinkEntry name='Promo Codes' url='/promotions.html' icon='icon-nav-blog' fullPageNavigation />
+      <LinkEntry name='Promo Codes' url='/promotions' icon='icon-nav-shop' />
       <LinkEntry name='Blog' url='/internal/updates' icon='icon-nav-blog' fullPageNavigation />
       <a href='/internal/membership'><p className={s.upgradeNowButton}>Upgrade Now</p></a>
     </div>

@@ -6,7 +6,6 @@ RUN npm ci
 FROM dependencies AS build
 COPY 2016-roblox-main/ ./
 COPY Pages/robux.html ./public/robux-content.html
-COPY Pages/promotions.html ./public/promotions.html
 COPY Pages/develop.html ./public/develop-content.html
 COPY Pages/assets/ ./public/assets/
 COPY Roblox/index.html ./public/index.html
