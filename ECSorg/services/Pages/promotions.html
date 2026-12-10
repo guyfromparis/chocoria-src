@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Redeem Chocoria Promotions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600" rel="stylesheet">
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Source Sans Pro", Helvetica, Arial, sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        color: #393b3d;
+        background: #fff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #fff;
+      }
+
+      .promotion-page {
+        width: min(calc(100% - 32px), 744px);
+        margin: 18px auto 0;
+      }
+
+      h1 {
+        margin: 0 0 15px 12px;
+        color: #303030;
+        font-size: 29px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .promotion-columns {
+        display: grid;
+        grid-template-columns: 438px minmax(0, 1fr);
+        column-gap: 66px;
+        align-items: start;
+      }
+
+      .instructions {
+        min-height: 178px;
+        padding-right: 17px;
+        border-right: 1px solid #d8d8d8;
+      }
+
+      .instructions h2,
+      .code-entry label {
+        margin: 0;
+        color: #252525;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+
+      .instructions p {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .instructions p + p {
+        margin-top: 16px;
+      }
+
+      .instructions .expiry-note {
+        margin-top: 34px;
+        color: #888;
+      }
+
+      .code-entry {
+        padding-top: 16px;
+      }
+
+      .code-entry label {
+        display: block;
+        margin-bottom: 14px;
+      }
+
+      .code-entry form {
+        display: flex;
+        align-items: stretch;
+        gap: 3px;
+      }
+
+      .code-entry input {
+        width: 147px;
+        height: 29px;
+        padding: 3px 6px;
+        border: 1px solid #ccc;
+        border-radius: 0;
+        background: #fff;
+        color: #333;
+        font: inherit;
+        font-size: 14px;
+      }
+
+      .code-entry button {
+        height: 29px;
+        padding: 3px 9px;
+        border: 1px solid #5cb85c;
+        border-radius: 0;
+        background: #76b87a;
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.2;
+      }
+
+      .redeem-message {
+        min-height: 20px;
+        margin: 8px 0 0;
+        font-size: 14px;
+      }
+
+      .redeem-message.error {
+        color: #b42318;
+      }
+
+      .redeem-message.success {
+        color: #287a35;
+      }
+
+      @media (max-width: 760px) {
+        .promotion-page {
+          width: min(calc(100% - 32px), 520px);
+        }
+
+        .promotion-columns {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 20px;
+        }
+
+        .instructions {
+          min-height: 0;
+          padding: 0 0 18px;
+          border-right: 0;
+          border-bottom: 1px solid #d8d8d8;
+        }
+
+        .instructions .expiry-note {
+          margin-top: 16px;
+        }
+
+        .code-entry {
+          padding-top: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="promotion-page">
+      <h1>Redeem Chocoria Promotions</h1>
+      <div class="promotion-columns">
+        <section class="instructions" aria-labelledby="how-to-use">
+          <h2 id="how-to-use">How to Use</h2>
+          <p>Have you received a Chocoria promotional code from one of our events or giveaways?</p>
+          <p>This is the place to claim your goods. Enter the promotional code in the section to the right.</p>
+          <p class="expiry-note">Promotional codes may expire, or only be active for a short period of time.</p>
+        </section>
+        <section class="code-entry" aria-labelledby="enter-code">
+          <label id="enter-code" for="promotion-code">Enter Your Code:</label>
+          <form id="promotion-form">
+            <input id="promotion-code" name="code" type="text" maxlength="32" aria-label="Promotional code" required>
+            <button id="redeem-button" type="submit">Redeem</button>
+          </form>
+          <p id="redeem-message" class="redeem-message" aria-live="polite"></p>
+        </section>
+      </div>
+    </main>
+    <script>
+      const form = document.getElementById('promotion-form');
+      const codeInput = document.getElementById('promotion-code');
+      const submitButton = document.getElementById('redeem-button');
+      const message = document.getElementById('redeem-message');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const code = codeInput.value.trim();
+        if (!code) return;
+
+        submitButton.disabled = true;
+        message.textContent = '';
+        message.className = 'redeem-message';
+        try {
+          let csrfToken = '';
+          let response = await fetch('/apisite/promotions/v1/redeem', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ code }),
+          });
+          if (response.status === 403 && response.headers.get('x-csrf-token')) {
+            csrfToken = response.headers.get('x-csrf-token');
+            response = await fetch('/apisite/promotions/v1/redeem', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+              body: JSON.stringify({ code }),
+            });
+          }
+
+          const result = await response.json();
+          if (!response.ok) {
+            const details = result.errors && result.errors[0] && result.errors[0].message;
+            throw new Error(result.message || details || 'Unable to redeem this code.');
+          }
+          message.textContent = result.message;
+          message.classList.add('success');
+          codeInput.value = '';
+        } catch (error) {
+          message.textContent = error.message || 'Unable to redeem this code.';
+          message.classList.add('error');
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

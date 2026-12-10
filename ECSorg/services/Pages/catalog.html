@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catalog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600" rel="stylesheet">
+    <style>
+:root {
+  color-scheme: light;
+  font-family: "Source Sans Pro", Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #393b3d;
+  background: #e5e5e5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 760px;
+  min-height: 100vh;
+  margin: 0;
+  background: #e5e5e5;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.catalog-page {
+  padding: 14px 28px 32px;
+}
+
+.catalog-header {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.catalog-title {
+  margin: 0;
+  color: #252525;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.catalog-search {
+  display: flex;
+  width: min(56%, 534px);
+  height: 40px;
+  border: 1px solid #bcbcbc;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #393b3d;
+  font-size: 16px;
+}
+
+.search-input::placeholder {
+  color: #aaa;
+}
+
+.category-select {
+  flex: 0 0 34%;
+  min-width: 0;
+  padding: 0 11px;
+  border: 0;
+  border-left: 1px solid #c9c9c9;
+  border-radius: 0;
+  appearance: none;
+  background: #fff;
+  color: #555;
+  font-size: 16px;
+}
+
+.search-submit {
+  position: relative;
+  flex: 0 0 40px;
+  border: 0;
+  border-left: 1px solid #bcbcbc;
+  background: #fff;
+  cursor: pointer;
+}
+
+.search-submit::before {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #222;
+  border-radius: 50%;
+  content: "";
+}
+
+.search-submit::after {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 7px;
+  height: 2px;
+  transform: rotate(45deg);
+  transform-origin: left center;
+  background: #222;
+  content: "";
+}
+
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 169px minmax(0, 1fr);
+  column-gap: 11px;
+  align-items: start;
+}
+
+.category-sidebar {
+  min-height: 400px;
+  padding-right: 12px;
+  border-right: 1px solid #bcbcbc;
+}
+
+.sidebar-title {
+  margin: 0 0 9px;
+  color: #555;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.category-list,
+.category-children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-item {
+  margin: 0;
+  color: #242424;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.category-row {
+  display: flex;
+  width: 100%;
+  min-height: 26px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.category-row .plus {
+  color: #333;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.category-link {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.category-children {
+  padding-left: 12px;
+}
+
+.category-children .category-link {
+  line-height: 1.58;
+}
+
+.category-link.selected {
+  color: #00a2ff;
+}
+
+.sidebar-divider {
+  height: 1px;
+  margin-top: 16px;
+  background: #c5c5c5;
+}
+
+.catalog-results {
+  min-width: 0;
+}
+
+.results-header {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.results-title {
+  overflow: hidden;
+  margin: 0;
+  color: #555;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buy-robux {
+  flex: 0 0 auto;
+  min-height: 27px;
+  padding: 3px 9px;
+  border: 1px solid #02b757;
+  border-radius: 3px;
+  background: #02b757;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.item-card {
+  min-width: 0;
+  padding: 0 0 8px;
+  overflow: hidden;
+  border: 1px solid #d5d5d5;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+
+.item-card[hidden] {
+  display: none;
+}
+
+.thumbnail-placeholder {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-bottom: 1px solid #e6e6e6;
+  background: #fafafa;
+}
+
+.badge-slot {
+  position: absolute;
+  top: 8px;
+  right: 7px;
+  width: 38px;
+  height: 20px;
+  border: 1px solid #ededed;
+  border-radius: 2px;
+  background: rgba(245, 245, 245, .85);
+}
+
+.item-name-placeholder {
+  width: calc(100% - 14px);
+  height: 13px;
+  margin: 9px 7px 4px;
+  border-radius: 1px;
+  background: #ededed;
+}
+
+.item-price {
+  display: flex;
+  min-height: 18px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  color: #32a76c;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.robux-icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.empty-state {
+  padding: 30px 0;
+  color: #666;
+  text-align: center;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .catalog-page {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .catalog-layout {
+    grid-template-columns: 155px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .item-grid {
+    gap: 7px;
+  }
+}
+
+    </style>
+
+  </head>
+  <body>
+    <main class="catalog-page">
+      <header class="catalog-header">
+        <h1 class="catalog-title">Catalog</h1>
+        <form class="catalog-search" role="search">
+          <input class="search-input" type="search" placeholder="Search" aria-label="Search catalog">
+          <select class="category-select" aria-label="Catalog category">
+            <option value="featured">Featured</option>
+            <option value="all">All Categories</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Animations">Animations</option>
+            <option value="Faces">Faces</option>
+            <option value="Gear">Gear</option>
+            <option value="Packages">Packages</option>
+            <option value="Collectibles">Collectibles</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Body Parts">Body Parts</option>
+          </select>
+          <button class="search-submit" type="submit" aria-label="Search"></button>
+        </form>
+      </header>
+
+      <div class="catalog-layout">
+        <aside class="category-sidebar" aria-label="Catalog categories">
+          <h2 class="sidebar-title">Category</h2>
+          <ul class="category-list">
+            <li class="category-item">
+              <button class="category-link" type="button" data-category="all">View All Items</button>
+            </li>
+            <li class="category-item">
+              <button class="category-row" type="button" aria-expanded="true" aria-controls="featured-categories">
+                <span>Featured</span><span class="plus">+</span>
+              </button>
+              <ul class="category-children" id="featured-categories">
+                <li><button class="category-link selected" type="button" data-category="featured">All Featured Items</button></li>
+                <li><button class="category-link" type="button" data-category="Accessories">Featured Accessories</button></li>
+                <li><button class="category-link" type="button" data-category="Animations">Featured Animations</button></li>
+                <li><button class="category-link" type="button" data-category="Faces">Featured Faces</button></li>
+                <li><button class="category-link" type="button" data-category="Gear">Featured Gear</button></li>
+                <li><button class="category-link" type="button" data-category="Packages">Featured Packages</button></li>
+              </ul>
+            </li>
+            <li class="category-item">
+              <button class="category-row" type="button" aria-expanded="false" aria-controls="collectible-categories">
+                <span>Collectibles</span><span class="plus">+</span>
+              </button>
+              <ul class="category-children" id="collectible-categories" hidden>
+                <li><button class="category-link" type="button" data-category="Collectibles">All Collectibles</button></li>
+                <li><button class="category-link" type="button" data-category="Collectibles">Collectible Accessories</button></li>
+              </ul>
+            </li>
+            <li class="category-item">
+              <button class="category-row" type="button" aria-expanded="false" aria-controls="clothing-categories">
+                <span>Clothing</span><span class="plus">+</span>
+              </button>
+              <ul class="category-children" id="clothing-categories" hidden>
+                <li><button class="category-link" type="button" data-category="Clothing">All Clothing</button></li>
+                <li><button class="category-link" type="button" data-category="Clothing">Classic Shirts</button></li>
+                <li><button class="category-link" type="button" data-category="Clothing">Pants</button></li>
+              </ul>
+            </li>
+            <li class="category-item">
+              <button class="category-row" type="button" aria-expanded="false" aria-controls="body-categories">
+                <span>Body Parts</span><span class="plus">+</span>
+              </button>
+              <ul class="category-children" id="body-categories" hidden>
+                <li><button class="category-link" type="button" data-category="Body Parts">All Body Parts</button></li>
+                <li><button class="category-link" type="button" data-category="Body Parts">Heads</button></li>
+                <li><button class="category-link" type="button" data-category="Body Parts">Faces</button></li>
+              </ul>
+            </li>
+            <li class="category-item">
+              <button class="category-row" type="button" aria-expanded="false" aria-controls="gear-categories">
+                <span>Gear</span><span class="plus">+</span>
+              </button>
+              <ul class="category-children" id="gear-categories" hidden>
+                <li><button class="category-link" type="button" data-category="Gear">All Gear</button></li>
+                <li><button class="category-link" type="button" data-category="Gear">Tools</button></li>
+              </ul>
+            </li>
+            <li class="category-item">
+              <button class="category-row" type="button" aria-expanded="false" aria-controls="accessory-categories">
+                <span>Accessories</span><span class="plus">+</span>
+              </button>
+              <ul class="category-children" id="accessory-categories" hidden>
+                <li><button class="category-link" type="button" data-category="Accessories">All Accessories</button></li>
+                <li><button class="category-link" type="button" data-category="Accessories">Head</button></li>
+                <li><button class="category-link" type="button" data-category="Accessories">Face</button></li>
+                <li><button class="category-link" type="button" data-category="Accessories">Neck</button></li>
+              </ul>
+            </li>
+            <li class="category-item">
+              <button class="category-row" type="button" aria-expanded="false" aria-controls="animation-categories">
+                <span>Avatar Animations</span><span class="plus">+</span>
+              </button>
+              <ul class="category-children" id="animation-categories" hidden>
+                <li><button class="category-link" type="button" data-category="Animations">All Animations</button></li>
+                <li><button class="category-link" type="button" data-category="Animations">Emotes</button></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="sidebar-divider"></div>
+        </aside>
+
+        <section class="catalog-results" aria-labelledby="results-title">
+          <header class="results-header">
+            <h2 class="results-title" id="results-title">Featured Items on Roblox</h2>
+            <a class="buy-robux" href="robux.html">Buy Robux</a>
+          </header>
+          <div class="item-grid" aria-label="Catalog item placeholders">
+            <article class="item-card" data-category="Accessories" data-search="catalog item 01 accessories"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Gear" data-search="catalog item 02 gear"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Accessories" data-search="catalog item 03 accessories"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Animations" data-search="catalog item 04 animations"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Accessories" data-search="catalog item 05 accessories"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Body Parts" data-search="catalog item 06 body parts"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Gear" data-search="catalog item 07 gear"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Accessories" data-search="catalog item 08 accessories"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Faces" data-search="catalog item 09 faces"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Accessories" data-search="catalog item 10 accessories"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Collectibles" data-search="catalog item 11 collectibles"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Clothing" data-search="catalog item 12 clothing"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Accessories" data-search="catalog item 13 accessories"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Packages" data-search="catalog item 14 packages"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+            <article class="item-card" data-category="Animations" data-search="catalog item 15 animations"><div class="thumbnail-placeholder"><span class="badge-slot"></span></div><div class="item-name-placeholder" aria-hidden="true"></div><div class="item-price"><img class="robux-icon" src="assets/robux-icon.png" alt="">—</div></article>
+          </div>
+          <p class="empty-state" role="status" hidden>No catalog items match your search.</p>
+        </section>
+      </div>
+    </main>
+    <script>
+const searchForm = document.querySelector(".catalog-search");
+const searchInput = document.querySelector(".search-input");
+const categorySelect = document.querySelector(".category-select");
+const resultTitle = document.querySelector(".results-title");
+const cards = [...document.querySelectorAll(".item-card")];
+const emptyState = document.querySelector(".empty-state");
+const categoryButtons = [...document.querySelectorAll(".category-link[data-category]")];
+
+let activeCategory = "featured";
+
+function updateResults() {
+  const query = searchInput.value.trim().toLowerCase();
+  let visibleCount = 0;
+
+  for (const card of cards) {
+    const matchesCategory =
+      activeCategory === "all" ||
+      activeCategory === "featured" ||
+      card.dataset.category === activeCategory;
+    const matchesSearch = !query || card.dataset.search.includes(query);
+    const isVisible = matchesCategory && matchesSearch;
+
+    card.hidden = !isVisible;
+    if (isVisible) visibleCount += 1;
+  }
+
+  emptyState.hidden = visibleCount > 0;
+  resultTitle.textContent = activeCategory === "featured"
+    ? "Featured Items on Roblox"
+    : activeCategory === "all"
+      ? "All Items"
+      : `${activeCategory} Items`;
+}
+
+function selectCategory(category, selectedButton) {
+  activeCategory = category;
+  categorySelect.value = category === "featured" ? "featured" : category;
+
+  for (const button of categoryButtons) {
+    button.classList.toggle("selected", button === selectedButton);
+  }
+
+  updateResults();
+}
+
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  updateResults();
+});
+
+searchInput.addEventListener("input", updateResults);
+
+categorySelect.addEventListener("change", () => {
+  selectCategory(categorySelect.value, null);
+});
+
+for (const button of categoryButtons) {
+  button.addEventListener("click", () => {
+    selectCategory(button.dataset.category, button);
+  });
+}
+
+for (const toggle of document.querySelectorAll(".category-row")) {
+  toggle.addEventListener("click", () => {
+    const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+    const children = document.getElementById(toggle.getAttribute("aria-controls"));
+    toggle.setAttribute("aria-expanded", String(!isExpanded));
+    children.hidden = isExpanded;
+  });
+}
+
+  </script>
+  </body>
+</html>

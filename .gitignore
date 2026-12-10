@@ -1,2 +1,7 @@
 *.agdai
 **/MAlonzo/**
+*.tar
+*.tar.gz
+*.exe
+*.dll
+/2016Studio/
