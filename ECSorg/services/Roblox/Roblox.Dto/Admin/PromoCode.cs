@@ -4,12 +4,17 @@ namespace Roblox.Dto.Admin;
 
 public class CreatePromoCodeRequest
 {
-    [Required]
-    public string currency { get; set; }
+    public string? code { get; set; }
 
-    [Range(1, 10000000)]
+    [Required]
+    public string rewardType { get; set; }
+
+    public string? currency { get; set; }
+
     public long amount { get; set; }
 
     [Range(1, 1000000)]
     public int maxUses { get; set; }
+
+    public long? assetId { get; set; }
 }
