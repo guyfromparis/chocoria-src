@@ -1,5 +1,6 @@
 const themeType = {
   obc2016: 'obc2016',
+  classicBlue: 'classicBlue',
   light: 'light',
   default: 'light',
 }

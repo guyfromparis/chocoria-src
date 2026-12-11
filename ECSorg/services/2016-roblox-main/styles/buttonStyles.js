@@ -34,21 +34,21 @@ const useButtonStyles = createUseStyles({
     },
   },
   pinkButton: {
-    background: '#9a482b',
-    border: '1px solid #89371a',
-    color: '#1e1e1f!important',
+    background: 'var(--theme-button-bg, #9a482b)',
+    border: '1px solid var(--theme-accent-border, #89371a)',
+    color: 'var(--theme-accent-text, #1e1e1f)!important',
     '&:hover, &:focus-visible': {
-      background: '#c46646',
-      borderColor: '#89371a',
+      background: 'var(--theme-button-hover-bg, #c46646)',
+      borderColor: 'var(--theme-accent-border, #89371a)',
     },
     '&:focus-visible': {
-      outline: '2px solid #89371a',
+      outline: '2px solid var(--theme-accent-border, #89371a)',
       outlineOffset: '1px',
-      boxShadow: '0 0 0 3px rgba(136, 54, 25, 0.35)',
+      boxShadow: '0 0 0 3px var(--theme-focus-shadow, rgba(136, 54, 25, 0.35))',
     },
     '&:active': {
-      background: '#ad794c',
-      borderColor: '#89371a',
+      background: 'var(--theme-accent-active, #ad794c)',
+      borderColor: 'var(--theme-accent-border, #89371a)',
     },
   },
   badPurchaseRow: {

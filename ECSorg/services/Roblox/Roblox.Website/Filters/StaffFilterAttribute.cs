@@ -47,7 +47,11 @@ public class StaffFilter : ActionFilterAttribute, IAsyncActionFilter
         return (await us.GetStaffPermissions(userId)).Select(c => c.permission);
     }
 
-    private Access permission { get; set; }
+    private Access? permission { get; set; }
+    public StaffFilter()
+    {
+    }
+
     public StaffFilter(Access requiredPermission)
     {
         permission = requiredPermission;
@@ -72,14 +76,26 @@ public class StaffFilter : ActionFilterAttribute, IAsyncActionFilter
     public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         // TODO: better error?
-        if (!Enum.IsDefined(permission))
+        var userInfo = (UserSession?) context.HttpContext.Items[".ROBLOSECURITY"];
+        if (userInfo == null)
         {
             await OnFail(context.HttpContext);
             return;
         }
-        
-        var userInfo = (UserSession?) context.HttpContext.Items[".ROBLOSECURITY"];
-        if (userInfo == null)
+
+        if (permission == null)
+        {
+            if (!await IsStaff(userInfo.userId))
+            {
+                await OnFail(context.HttpContext);
+                return;
+            }
+
+            await next();
+            return;
+        }
+
+        if (!Enum.IsDefined(permission.Value))
         {
             await OnFail(context.HttpContext);
             return;
@@ -94,13 +110,13 @@ public class StaffFilter : ActionFilterAttribute, IAsyncActionFilter
         using var us = ServiceProvider.GetOrCreate<UsersService>();
         var permissions = await us.GetStaffPermissions(userInfo.userId);
 
-        var hasRequiredPermission = permissions.Select(c => c.permission).Contains(permission);
+        var hasRequiredPermission = permissions.Select(c => c.permission).Contains(permission.Value);
         if (!hasRequiredPermission)
         {
             await OnFail(context.HttpContext);
             return;
         }
-        Console.WriteLine("[info] admin authorized user {0} for {1}", userInfo.userId, permission);
+        Console.WriteLine("[info] admin authorized user {0} for {1}", userInfo.userId, permission.Value);
         await next();
     }
 }

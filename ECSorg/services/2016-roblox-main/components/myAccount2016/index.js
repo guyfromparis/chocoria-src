@@ -14,8 +14,8 @@ const useStyles = createUseStyles({
   settingsRow: {
     background: '#e3e3e3',
     '& input:focus, & textarea:focus, & select:focus': {
-      borderColor: '#89371a',
-      boxShadow: '0 0 0 3px rgba(136, 54, 25, 0.35)',
+      borderColor: 'var(--theme-accent-border, #89371a)',
+      boxShadow: '0 0 0 3px var(--theme-focus-shadow, rgba(136, 54, 25, 0.35))',
     },
   },
 })

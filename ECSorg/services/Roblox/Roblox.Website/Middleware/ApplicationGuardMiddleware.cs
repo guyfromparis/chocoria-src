@@ -49,7 +49,8 @@ public class ApplicationGuardMiddleware
         "/game/validate-machine",
         "/game/validateticket.ashx",
         "/game/get-join-script-debug",
-        "/api/moderation/filtertext"
+        "/api/moderation/filtertext",
+        "/apisite/events/v1"
         // for forums or they don't work properly
     };
 

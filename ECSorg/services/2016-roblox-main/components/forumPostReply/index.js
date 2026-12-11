@@ -9,8 +9,8 @@ import ForumContainer from "../forumContainer";
 
 const useStyles = createUseStyles({
   subheaderCard: {
-    background: '#9a482b',
-    color: '#1e1e1f',
+    background: 'var(--theme-forum-header, #9a482b)',
+    color: 'var(--theme-accent-text, #1e1e1f)',
   },
   leftTable: {
     width: '100px',

@@ -28,13 +28,13 @@ public class UsersService : ServiceBase, IService
 {
     public async Task<bool> IsNameAvailableForNameChange(long contextUserId, string username)
     {
-        var alreadyInUse = await db.QuerySingleOrDefaultAsync("SELECT username FROM \"user\" WHERE username ilike :name",
+        var alreadyInUse = await db.QuerySingleOrDefaultAsync("SELECT username FROM \"user\" WHERE LOWER(username) = LOWER(:name)",
             new { name = username });
         if (alreadyInUse != null) return false;
 
         var usedPreviously =
             await db.QueryAsync<PreviousUsernameEntries>(
-                "SELECT username, user_id as userId from user_previous_username WHERE username ilike :name",
+                "SELECT username, user_id as userId from user_previous_username WHERE LOWER(username) = LOWER(:name)",
                 new { name = username });
         // If never used before, user can take it!
         if (usedPreviously == null) return true;
@@ -225,8 +225,7 @@ public class UsersService : ServiceBase, IService
 
     public async Task<long> GetUserIdFromUsername(string username)
     {
-        username = username.Replace("%", "");
-        var result = await db.QuerySingleOrDefaultAsync<UserId>("SELECT id as userId FROM \"user\" WHERE username ILIKE :username", new
+        var result = await db.QuerySingleOrDefaultAsync<UserId>("SELECT id as userId FROM \"user\" WHERE LOWER(username) = LOWER(:username)", new
         {
             username,
         });
@@ -237,7 +236,7 @@ public class UsersService : ServiceBase, IService
     public async Task<bool> IsBadUsername(string usernameToCheck)
     {
         var result = await db.QuerySingleOrDefaultAsync<Total>(
-            "SELECT COUNT(*) AS total FROM moderation_bad_username WHERE username ILIKE :name", new
+            "SELECT COUNT(*) AS total FROM moderation_bad_username WHERE LOWER(username) = LOWER(:name)", new
             {
                 name = usernameToCheck,
             });
@@ -272,16 +271,11 @@ public class UsersService : ServiceBase, IService
         });
     }
 
-    private static readonly string[] UsernameCannotStartOrEndWith = {
-        // roblox rule
-        "_",
-        // whitespace makes it too easy to impersonate people (e.g. " builderman" and "builderman" would look the same)
-        " ",
-        // roblox rule
-        ".",
-    };
+    private static readonly string[] UsernameCannotStartOrEndWith = { " " };
 
-    private static readonly Regex UsernameValidationRegex = new Regex("([a-zA-Z0-9_. ]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex UsernameValidationRegex = new Regex(
+        "^[a-zA-Z0-9 !\"#$%&'()*+,./:;<>?@\\[\\]^_`{|}~‘’+-]+$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>
     /// Check if the username is valid
@@ -291,7 +285,7 @@ public class UsersService : ServiceBase, IService
     public async Task<bool> IsUsernameValid(string nameToCheck)
     {
         if (string.IsNullOrEmpty(nameToCheck) || string.IsNullOrWhiteSpace(nameToCheck)) return false;
-        if (nameToCheck.Length >= 21 || nameToCheck.Length < 3) return false;
+        if (nameToCheck.Length >= 31 || nameToCheck.Length < 3) return false;
         // Check start/end
         foreach (var badCharacter in UsernameCannotStartOrEndWith)
         {
@@ -486,9 +480,9 @@ public class UsersService : ServiceBase, IService
         var names = usernames.ToList();
         // This function has to check both current and old names
         // Start with current, since it's probably quicker
-        var currentData =
-            (await MultiGetAsync<MultiGetDbEntry, string>("user", "username", new[] { "username", "id" },
-                names, "ILIKE")).ToList();
+        var currentData = (await db.QueryAsync<MultiGetDbEntry>(
+            "SELECT username, id FROM \"user\" WHERE LOWER(username) = ANY(:usernames)",
+            new { usernames = names.Select(name => name.ToLowerInvariant()).ToArray() })).ToList();
         var usersNotInList = names.Where(c =>
         {
             return currentData.Find(v => v.username.ToLower() == c.ToLower()) == null;
@@ -499,7 +493,7 @@ public class UsersService : ServiceBase, IService
             foreach (var user in usersNotInList)
             {
                 var exists = await db.QuerySingleOrDefaultAsync(
-                    "SELECT \"user\".id, user_previous_username.username as requestedUsername, \"user\".username FROM user_previous_username LEFT JOIN \"user\" ON \"user\".id = user_previous_username.user_id WHERE user_previous_username.username ILIKE :username LIMIT 1",
+                    "SELECT \"user\".id, user_previous_username.username as requestedUsername, \"user\".username FROM user_previous_username LEFT JOIN \"user\" ON \"user\".id = user_previous_username.user_id WHERE LOWER(user_previous_username.username) = LOWER(:username) LIMIT 1",
                     new
                     {
                         username = user,
@@ -963,7 +957,7 @@ public class UsersService : ServiceBase, IService
         var result = await InTransaction(async _ =>
         {
             // Confirm still doesn't exist
-            var nameTaken = await db.QuerySingleOrDefaultAsync("SELECT id FROM \"user\" WHERE username ILIKE :username",
+            var nameTaken = await db.QuerySingleOrDefaultAsync("SELECT id FROM \"user\" WHERE LOWER(username) = LOWER(:username)",
                 new
                 {
                     username,

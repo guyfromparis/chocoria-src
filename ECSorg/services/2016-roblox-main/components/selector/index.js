@@ -27,13 +27,13 @@ const useSelectorStyles = createUseStyles({
   },
   selectorClosedPink: {
     '&:hover': {
-      background: '#9a482b',
-      color: '#1e1e1f',
+      background: 'var(--theme-accent, #9a482b)',
+      color: 'var(--theme-accent-text, #1e1e1f)',
     },
   },
   selectorOpenPink: {
-    background: '#9a482b',
-    color: '#1e1e1f',
+    background: 'var(--theme-accent, #9a482b)',
+    color: 'var(--theme-accent-text, #1e1e1f)',
   },
   selectorCaret: {
     float: 'right',
@@ -56,7 +56,7 @@ const useSelectorStyles = createUseStyles({
   },
   selectOptionPink: {
     '&:hover': {
-      boxShadow: '4px 0 0 0 #9a482b inset',
+      boxShadow: '4px 0 0 0 var(--theme-accent, #9a482b) inset',
     },
   },
 });

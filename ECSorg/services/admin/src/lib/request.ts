@@ -28,6 +28,8 @@ client.interceptors.response.use(undefined, (e) => {
                 }else{
                     e.message = msg;
                 }
+            } else if (typeof e.response.data.message === 'string') {
+                e.message = e.response.data.message;
             }
         }
 	}

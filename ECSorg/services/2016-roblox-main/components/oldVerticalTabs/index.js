@@ -29,7 +29,7 @@ const useStyles = createUseStyles({
     marginBottom: '-5px',
   },
   btnBottomSeperatorPink: {
-    background: '#9a482b',
+    background: 'var(--theme-accent, #9a482b)',
   },
   vTabUnselected: {
     background: '#d6d6d6',

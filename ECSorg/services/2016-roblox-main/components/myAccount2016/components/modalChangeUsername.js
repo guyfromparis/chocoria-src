@@ -25,7 +25,7 @@ const ModalChangeUsername = props => {
   return <div className='row ps-4'>
     <div className='col-12'>
       {feedback && <p className='text-danger mb-0'>{feedback}</p>}
-      <input disabled={locked} type='text' className={s.input} placeholder='Desired Username (3-20 characters)' value={username} onChange={(e) => setUsername(e.currentTarget.value)}></input>
+      <input disabled={locked} type='text' className={s.input} placeholder='Desired Username (3-30 characters)' value={username} onChange={(e) => setUsername(e.currentTarget.value)}></input>
       <input disabled={locked} type='password' className={s.input} placeholder='Current Password' value={pass} onChange={(e) => setPass(e.currentTarget.value)}></input>
       <div className={s.confirmWrapper + ' mt-4 ' + s.confirmWrapperWide}>
         <ActionButton disabled={locked || !username || !pass} label='Buy for R$1,000' onClick={() => {

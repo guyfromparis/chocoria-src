@@ -1,11 +1,12 @@
+import { useEffect, useState } from "react";
 import { createUseStyles } from "react-jss";
 import NavigationStore from "../../../stores/navigation";
+import { alternatePreference, getLogoPreference } from "../../../services/logoPreference";
 
 const useLogoStyles = createUseStyles({
   imgDesktop: {
     width: '118px',
     height: '30px',
-    backgroundImage: `url(/img/roblox_logo.svg)`,
     backgroundSize: '118px 30px',
     filter: 'brightness(1.15)',
     display: 'none',
@@ -14,7 +15,6 @@ const useLogoStyles = createUseStyles({
     },
   },
   imgMobile: {
-    backgroundImage: `url(/img/roblox_logo.svg)`,
     width: '92px',
     height: '23px',
     display: 'block',
@@ -39,32 +39,39 @@ const useLogoStyles = createUseStyles({
       width: '30px',
       cursor: 'pointer',
       position: 'relative',
-      backgroundImage: 'none',
-      backgroundPosition: 'initial',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        left: '4px',
-        top: '8px',
-        width: '22px',
-        height: '2px',
-        backgroundColor: '#ffeee2',
-        boxShadow: '0 6px 0 #ffeee2, 0 12px 0 #ffeee2',
-      },
     },
+  },
+  collapsedSidebarLogo: {
+    width: '30px',
+    height: '30px',
+    backgroundSize: 'contain',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'center',
   },
 });
 const Logo = () => {
   const s = useLogoStyles();
   const navStore = NavigationStore.useContainer();
+  const [logoPreference, setLogoPreference] = useState('default');
+
+  useEffect(() => {
+    setLogoPreference(getLogoPreference());
+  }, []);
+
+  const alternateLogo = logoPreference === alternatePreference;
+  const fullLogo = alternateLogo ? '/img/roblox_logo2.svg' : '/img/roblox_logo.svg';
+  const compactLogo = alternateLogo ? '/img/logo_R.png' : '/img/logo_r.svg';
 
   return <div className={`${s.col} col-2 col-lg-2`}>
-    <div className={s.openSideNavMobile + ' icon-menu'} onClick={() => {
+    <div className={`${s.openSideNavMobile} icon-nav-menu`} onClick={() => {
       navStore.setIsSidebarOpen(!navStore.isSidebarOpen);
     }}></div>
-    <div className={s.imgDesktop}></div>
+    <div className={s.imgDesktop} style={{ backgroundImage: `url(${fullLogo})` }}></div>
     <div className={s.imgMobileWrapper}>
-      <div className={s.imgMobile}></div>
+      <div
+        className={`${s.imgMobile} ${navStore.isSidebarOpen ? '' : s.collapsedSidebarLogo}`}
+        style={{ backgroundImage: `url(${navStore.isSidebarOpen ? fullLogo : compactLogo})` }}
+      ></div>
     </div>
   </div>
 }

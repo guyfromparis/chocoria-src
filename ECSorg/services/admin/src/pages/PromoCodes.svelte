@@ -2,7 +2,6 @@
 	import { onMount } from "svelte";
 	import Main from "../components/templates/Main.svelte";
 	import request from "../lib/request";
-	import * as rank from "../stores/rank";
 
 	type PromoCode = {
 		id: number;
@@ -15,6 +14,11 @@
 		uses: number;
 		isActive: boolean;
 		createdAt: string;
+		redemptions: {
+			userId: number;
+			username: string | null;
+			redeemedAt: string;
+		}[];
 	};
 
 	let codes: PromoCode[] = [];
@@ -28,7 +32,6 @@
 	let errorMessage = "";
 	let successMessage = "";
 	let busy = false;
-	let hasPermission = false;
 
 	async function loadCodes() {
 		const response = await request.get<PromoCode[]>("/promocodes/list");
@@ -36,13 +39,6 @@
 	}
 
 	onMount(async () => {
-		await rank.promise;
-		hasPermission = rank.hasPermission("ManagePromocodes");
-		if (!hasPermission) {
-			errorMessage = "You must have the promo code management permission to use this page.";
-			return;
-		}
-
 		try {
 			await loadCodes();
 		} catch (error) {
@@ -142,7 +138,7 @@
 			<input class="form-control" id="max-uses" type="number" min="1" max="1000000" step="1" bind:value={maxUses} required disabled={busy}>
 		</div>
 		<div class="col-md-3">
-			<button class="btn btn-primary" type="submit" disabled={busy || !hasPermission}>Create promo code</button>
+			<button class="btn btn-primary" type="submit" disabled={busy}>Create promo code</button>
 		</div>
 	</form>
 
@@ -154,6 +150,7 @@
 					<th>Code</th>
 					<th>Reward</th>
 					<th>Uses</th>
+					<th>Redeemed by</th>
 					<th>Created</th>
 					<th>Status</th>
 					<th></th>
@@ -165,6 +162,23 @@
 						<td><code>{code.code}</code></td>
 						<td>{code.rewardType === "Hat" ? `Hat asset #${code.assetId}` : `${code.amount.toLocaleString()} ${code.currency === "Tickets" ? "Tix" : code.currency}`}</td>
 						<td>{code.uses} / {code.maxUses}</td>
+						<td>
+							{#if code.redemptions.length}
+								<ul class="mb-0 ps-3">
+									{#each code.redemptions as redemption (redemption.userId)}
+										<li>
+											<a href={`/admin/manage-user/${redemption.userId}`}>{redemption.username || "Unknown user"}</a>
+											<small class="text-muted">(UID {redemption.userId})</small>
+											{#if redemption.redeemedAt}
+												<small class="text-muted d-block">{new Date(redemption.redeemedAt).toLocaleString()}</small>
+											{/if}
+										</li>
+									{/each}
+								</ul>
+							{:else}
+								<span class="text-muted">None</span>
+							{/if}
+						</td>
 						<td>{new Date(code.createdAt).toLocaleString()}</td>
 						<td>{!code.isActive ? "Inactive" : code.uses >= code.maxUses ? "Exhausted" : "Active"}</td>
 						<td>
@@ -174,7 +188,7 @@
 						</td>
 					</tr>
 				{:else}
-					<tr><td colspan="6">No promo codes created yet.</td></tr>
+					<tr><td colspan="7">No promo codes created yet.</td></tr>
 				{/each}
 			</tbody>
 		</table>

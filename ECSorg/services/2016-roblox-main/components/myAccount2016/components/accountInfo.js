@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { createUseStyles } from "react-jss";
 import getFlag from "../../../lib/getFlag";
 import { setUserDescription } from "../../../services/accountInformation";
+import { alternatePreference, defaultPreference, getLogoPreference, setLogoPreference } from "../../../services/logoPreference";
 import { getTheme, setTheme } from "../../../services/theme";
 import AuthenticationStore from "../../../stores/authentication";
 import useCardStyles from "../../userProfile/styles/card";
@@ -122,8 +123,23 @@ const AccountInfo = props => {
                 setTheme(ev.currentTarget.value);
                 window.location.reload();
               }}>
-                <option value='light'>Default</option>
+                <option value='light'>Brown (Default)</option>
+                <option value='classicBlue'>2015 Roblox Theme</option>
                 <option value='obc2016'>OBC Theme</option>
+              </select>
+            </div>
+          </div>
+          <div className='row mt-2'>
+            <div className='col pe-0'>
+              <input className={'form-control ' + s.select + ' ' + s.disabled} value='Original Roblox Logos' readOnly={true} type='text'></input>
+            </div>
+            <div className='col ps-0 pe-0'>
+              <select className={'form-control ' + s.select} value={getLogoPreference()} onChange={(ev) => {
+                setLogoPreference(ev.currentTarget.value);
+                window.location.reload();
+              }}>
+                <option value={defaultPreference}>Disabled</option>
+                <option value={alternatePreference}>Enabled</option>
               </select>
             </div>
           </div>

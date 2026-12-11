@@ -12,7 +12,12 @@ public class UnitTest1 : TestBase
     {
         var userService = new UsersService();
         // Sign up
-        var user = await userService.CreateUser("AmogusDrip", "password123", Gender.Male, null);
+        const string username = "Milo O'NeilA1";
+        Assert.True(await userService.IsUsernameValid(username));
+        Assert.True(await userService.IsUsernameValid("Milo O'Neil_1"));
+        Assert.True(await userService.IsUsernameValid("@[+]&:*{&1!}"));
+        Assert.True(await userService.IsUsernameValid("@]&/&]&’wmwkw@]&/&]&’wmwkw"));
+        var user = await userService.CreateUser(username, "password123", Gender.Male, null);
         // Confirm password was hashed correctly
         var loginOk = await userService.VerifyPassword(user.userId, "password123");
         Assert.True(loginOk);
@@ -23,7 +28,8 @@ public class UnitTest1 : TestBase
         var info = await userService.GetUserById(user.userId);
         Assert.NotNull(info);
         Assert.True(info.userId == user.userId);
-        Assert.Equal("AmogusDrip", info.username);
+        Assert.Equal(username, info.username);
+        Assert.True(await userService.IsNameAvailableForSignup("Milo O'Neil_1"));
 
         using var economyService = ServiceProvider.GetOrCreate<EconomyService>();
         var balance = await economyService.GetUserBalance(user.userId);
