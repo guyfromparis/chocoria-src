@@ -5,42 +5,83 @@ import request from '../lib/request';
 
 const useStyles = createUseStyles({
   page: {
-    maxWidth: '900px',
-    margin: '20px auto',
-    padding: '0 16px',
-  },
-  card: {
-    background: '#fff',
-    border: '1px solid #d6d6d6',
-    borderRadius: '3px',
-    padding: '24px',
+    width: 'min(calc(100% - 32px), 744px)',
+    margin: '18px auto 0',
   },
   title: {
-    margin: '0 0 16px',
-    fontSize: '28px',
+    margin: '0 0 15px 12px',
+    color: '#303030',
+    fontSize: '29px',
     fontWeight: 600,
+    lineHeight: 1.2,
+  },
+  columns: {
+    display: 'grid',
+    gridTemplateColumns: '438px minmax(0, 1fr)',
+    columnGap: '66px',
+    alignItems: 'start',
+  },
+  instructions: {
+    minHeight: '178px',
+    paddingRight: '17px',
+    borderRight: '1px solid #d8d8d8',
+    '& h2': {
+      margin: 0,
+      color: '#252525',
+      fontSize: '14px',
+      fontWeight: 600,
+      lineHeight: 1.3,
+    },
+    '& p': {
+      margin: '6px 0 0',
+      fontSize: '14px',
+      lineHeight: 1.4,
+      '& + p': {
+        marginTop: '16px',
+      },
+    },
+  },
+  expiryNote: {
+    marginTop: '34px !important',
+    color: '#888',
+  },
+  codeEntry: {
+    paddingTop: '16px',
+    '& label': {
+      display: 'block',
+      margin: '0 0 14px',
+      color: '#252525',
+      fontSize: '14px',
+      fontWeight: 600,
+      lineHeight: 1.3,
+    },
   },
   form: {
     display: 'flex',
-    flexWrap: 'wrap',
-    gap: '8px',
-    marginTop: '22px',
+    alignItems: 'stretch',
+    gap: '3px',
   },
   input: {
-    flex: '1 1 220px',
-    minHeight: '40px',
-    padding: '8px 10px',
-    border: '1px solid #aaa',
-    borderRadius: '3px',
+    width: '147px',
+    height: '29px',
+    padding: '3px 6px',
+    border: '1px solid #ccc',
+    borderRadius: 0,
+    background: '#fff',
+    color: '#333',
+    font: 'inherit',
+    fontSize: '14px',
   },
   button: {
-    minHeight: '40px',
-    padding: '8px 18px',
-    border: 0,
-    borderRadius: '3px',
-    background: '#9a482b',
-    color: '#ffeee2',
-    fontWeight: 600,
+    height: '29px',
+    padding: '3px 9px',
+    border: '1px solid #5cb85c',
+    borderRadius: 0,
+    background: '#76b87a',
+    color: '#fff',
+    font: 'inherit',
+    fontSize: '14px',
+    lineHeight: 1.2,
     cursor: 'pointer',
     '&:disabled': {
       cursor: 'wait',
@@ -48,14 +89,36 @@ const useStyles = createUseStyles({
     },
   },
   message: {
-    margin: '12px 0 0',
-    fontWeight: 600,
+    minHeight: '20px',
+    margin: '8px 0 0',
+    fontSize: '14px',
   },
   error: {
     color: '#b42318',
   },
   success: {
     color: '#287a35',
+  },
+  '@media (max-width: 760px)': {
+    page: {
+      width: 'min(calc(100% - 32px), 520px)',
+    },
+    columns: {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      rowGap: '20px',
+    },
+    instructions: {
+      minHeight: 0,
+      padding: '0 0 18px',
+      borderRight: 0,
+      borderBottom: '1px solid #d8d8d8',
+    },
+    expiryNote: {
+      marginTop: '16px !important',
+    },
+    codeEntry: {
+      paddingTop: 0,
+    },
   },
 });
 
@@ -95,37 +158,43 @@ export default function PromotionsPage() {
 
   return (
     <main className={styles.page}>
-      <section className={styles.card}>
-        <h1 className={styles.title}>Redeem Chocoria Promo Codes</h1>
-        <p>Enter a promo code to claim its reward. Each code can only be redeemed once per account and may have a limited number of uses.</p>
-        {!auth.isPending && !auth.isAuthenticated && (
-          <p>Log in to your account before redeeming a promo code.</p>
-        )}
-        {auth.isAuthenticated && (
+      <h1 className={styles.title}>Redeem Chocoria Promotions</h1>
+      <div className={styles.columns}>
+        <section className={styles.instructions} aria-labelledby="how-to-use">
+          <h2 id="how-to-use">How to Use</h2>
+          <p>Have you received a Chocoria promotional code from one of our events or giveaways?</p>
+          <p>This is the place to claim your goods. Enter the promotional code in the section to the right.</p>
+          <p className={styles.expiryNote}>Promotional codes may expire, or only be active for a short period of time.</p>
+        </section>
+        <section className={styles.codeEntry} aria-labelledby="enter-code">
+          <label id="enter-code" htmlFor="promotion-code">Enter Your Code:</label>
+          {!auth.isPending && !auth.isAuthenticated && (
+            <p>Log in to your account to redeem a promotional code.</p>
+          )}
           <form className={styles.form} onSubmit={redeem}>
             <input
               className={styles.input}
+              id="promotion-code"
               type="text"
               value={code}
               onChange={(event) => setCode(event.target.value)}
               maxLength={32}
               autoComplete="off"
-              aria-label="Promo code"
-              placeholder="Enter your promo code"
+              aria-label="Promotional code"
               required
-              disabled={isSubmitting}
+              disabled={isSubmitting || !auth.isAuthenticated}
             />
-            <button className={styles.button} type="submit" disabled={isSubmitting || !code.trim()}>
+            <button className={styles.button} type="submit" disabled={isSubmitting || !code.trim() || !auth.isAuthenticated}>
               {isSubmitting ? 'Redeeming...' : 'Redeem'}
             </button>
           </form>
-        )}
-        {message && (
-          <p className={`${styles.message} ${isError ? styles.error : styles.success}`} role="status">
-            {message}
-          </p>
-        )}
-      </section>
+          {message && (
+            <p className={`${styles.message} ${isError ? styles.error : styles.success}`} role="status">
+              {message}
+            </p>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
