@@ -15,6 +15,10 @@ const pageRewrites = [
     source: '/develop.html',
     destination: '/developLanding',
   },
+  {
+    source: '/promotions.html',
+    destination: '/promotions',
+  },
 ];
 
 module.exports = {
