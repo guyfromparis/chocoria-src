@@ -7,7 +7,7 @@ import {useRouter} from "next/dist/client/router";
 
 const useLoginAreaStyles = createUseStyles({
   text: {
-    color: '#ffeee2',
+    color: 'var(--theme-header-text, #ffeee2)',
     fontWeight: 400,
     fontSize: '16px',
     borderBottom: 0,
@@ -17,11 +17,11 @@ const useLoginAreaStyles = createUseStyles({
     whiteSpace: 'nowrap',
   },
   link: {
-    color: '#ffeee2',
+    color: 'var(--theme-header-text, #ffeee2)',
     textDecoration: 'none',
     padding: '4px 8px',
     '&:hover': {
-      color: '#ffeee2',
+      color: 'var(--theme-header-text, #ffeee2)',
       background: 'rgba(25,25,25,0.1)',
       cursor: 'pointer',
       borderRadius: '4px',

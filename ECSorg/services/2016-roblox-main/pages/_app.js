@@ -53,6 +53,55 @@ function RobloxApp({ Component, pageProps }) {
       const theme = getTheme();
       const divBackground = theme === themeType.obc2016 ? 'url(/img/Unofficial/obc_theme_2016_bg.png) repeat-x #222224' : document.getElementById('theme-2016-enabled') ? '#e3e3e3' : '#fff';
       el[0].setAttribute('style', 'background: ' + divBackground);
+      el[0].setAttribute('data-theme', theme);
+      const colors = theme === themeType.classicBlue
+        ? {
+          'header-bg': '#0074bd',
+          'header-text': '#fff',
+          accent: '#01a2fd',
+          'accent-hover': '#3ab8ff',
+          'accent-border': '#0074bd',
+          'accent-active': '#0567ea',
+          'accent-text': '#fff',
+          'focus-shadow': 'rgba(0, 162, 255, 0.35)',
+          'button-bg': 'linear-gradient(0deg, rgba(8, 79, 192, 1) 0%, rgba(5, 103, 234, 1) 100%)',
+          'button-hover-bg': 'linear-gradient(0deg, rgba(2, 73, 198, 1) 0%, rgba(7, 147, 253, 1) 100%)',
+          'sidebar-bg': '#f2f2f2',
+          'sidebar-text': '#1e1e1f',
+          'sidebar-divider': '#c3c3c3',
+          'sidebar-button-text': '#fff',
+          'forum-header': '#29508d',
+          'forum-header-text': '#fff',
+          'forum-row-hover': '#e9e9e9',
+          'chat-accent': 'rgb(24, 155, 243)',
+          'chat-list-text': '#1e1e1f',
+          'chat-other-text': '#111',
+        }
+        : {
+          'header-bg': '#883619',
+          'header-text': '#ffeee2',
+          accent: '#9a482b',
+          'accent-hover': '#c46646',
+          'accent-border': '#89371a',
+          'accent-active': '#ad794c',
+          'accent-text': '#1e1e1f',
+          'focus-shadow': 'rgba(136, 54, 25, 0.35)',
+          'button-bg': '#9a482b',
+          'button-hover-bg': '#c46646',
+          'sidebar-bg': '#883619',
+          'sidebar-text': '#ffeee2',
+          'sidebar-divider': '#9a482b',
+          'sidebar-button-text': '#ffeee2',
+          'forum-header': '#9a482b',
+          'forum-header-text': '#1e1e1f',
+          'forum-row-hover': '#f4e8d9',
+          'chat-accent': '#9a482b',
+          'chat-list-text': '#ffeee2',
+          'chat-other-text': '#ffeee2',
+        };
+      Object.entries(colors).forEach(([name, value]) => {
+        el[0].style.setProperty(`--theme-${name}`, value);
+      });
     }
   }, [pageProps]);
 

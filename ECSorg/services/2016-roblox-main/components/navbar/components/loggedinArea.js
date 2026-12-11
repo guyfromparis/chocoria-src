@@ -20,12 +20,17 @@ const useDropdownStyles = createUseStyles({
     padding: '10px',
     marginBottom: 0,
     fontSize: '16px',
-    '&:hover': {
+    '&:hover, &:focus-within, &:active': {
       background: '#eaeaea',
-      borderLeft: '4px solid #0074BD',
+      borderLeft: '4px solid var(--theme-accent-border, #89371a)',
     },
-    '&:hover > a': {
+    '&:hover > a, &:focus-within > a, &:active > a': {
       marginLeft: '-4px',
+      color: '#333',
+    },
+    '& a:focus-visible': {
+      outline: '2px solid var(--theme-accent-border, #89371a)',
+      outlineOffset: '-2px',
     },
   }
 });
@@ -54,7 +59,7 @@ const SettingsDropdown = props => {
 
 const useLoginAreaStyles = createUseStyles({
   text: {
-    color: '#ffeee2',
+    color: 'var(--theme-header-text, #ffeee2)',
     fontWeight: 400,
     fontSize: '16px',
     borderBottom: 0,
@@ -65,11 +70,11 @@ const useLoginAreaStyles = createUseStyles({
     display: 'inline',
   },
   link: {
-    color: '#ffeee2',
+    color: 'var(--theme-header-text, #ffeee2)',
     textDecoration: 'none',
     padding: '4px 8px',
     '&:hover': {
-      color: '#ffeee2',
+      color: 'var(--theme-header-text, #ffeee2)',
       background: 'rgba(25,25,25,0.1)',
       cursor: 'pointer',
       borderRadius: '4px',

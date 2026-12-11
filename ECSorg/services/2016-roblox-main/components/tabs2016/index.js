@@ -13,11 +13,11 @@ const useTabEntryStyles = createUseStyles({
   },
   entryPink: {
     '&:hover': {
-      boxShadow: '0 -4px 0 0 #9a482b inset',
+      boxShadow: '0 -4px 0 0 var(--theme-accent, #9a482b) inset',
     },
   },
   entryActive: {
-    boxShadow: '0 -4px 0 0 #9a482b inset',
+    boxShadow: '0 -4px 0 0 var(--theme-accent, #9a482b) inset',
   },
   entryDefault: {
     '&:hover': {

@@ -5,10 +5,10 @@ const useForumStyles = createUseStyles({
 
   },
   headerRow: {
-    background: '#9a482b',
+    background: 'var(--theme-forum-header, #9a482b)',
     '& th': {
       fontSize: '1.25rem',
-      color: '#1e1e1f',
+      color: 'var(--theme-forum-header-text, #1e1e1f)',
       fontWeight: 500,
       paddingLeft: '0.25rem',
       paddingTop: '0.5rem',
@@ -18,7 +18,7 @@ const useForumStyles = createUseStyles({
   bodyRow: {
     background: '#f9f9f9',
     '&:hover': {
-      background: '#f4e8d9',
+      background: 'var(--theme-forum-row-hover, #f4e8d9)',
     },
   },
   lastPostHeader: {

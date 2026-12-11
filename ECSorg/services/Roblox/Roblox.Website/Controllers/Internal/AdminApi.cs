@@ -55,6 +55,23 @@ public class AdminApiController : ControllerBase
     private DistributedCache redis => Roblox.Services.Cache.distributed;
     private static readonly long startTime = DateTimeOffset.Now.ToUnixTimeSeconds();
 
+    private sealed class PromoCodeWithRedemptionRow
+    {
+        public long id { get; set; }
+        public string code { get; set; } = string.Empty;
+        public string rewardType { get; set; } = string.Empty;
+        public long? assetId { get; set; }
+        public string currency { get; set; } = string.Empty;
+        public long amount { get; set; }
+        public int maxUses { get; set; }
+        public int uses { get; set; }
+        public bool isActive { get; set; }
+        public DateTime createdAt { get; set; }
+        public long? userId { get; set; }
+        public string? username { get; set; }
+        public DateTime? redeemedAt { get; set; }
+    }
+
     private static string? adminBundleJs { get; set; }
     private static string? adminBundleCss { get; set; }
     private static string? adminBundleHtml { get; set; }
@@ -1632,7 +1649,7 @@ public class AdminApiController : ControllerBase
         await services.users.InTransaction(async _ =>
         {
             var usersDb = services.users.db;
-            await usersDb.ExecuteAsync("DELETE FROM user_previous_username WHERE user_id = :id AND username ILIKE :name", new
+            await usersDb.ExecuteAsync("DELETE FROM user_previous_username WHERE user_id = :id AND LOWER(username) = LOWER(:name)", new
             {
                 id = request.userId,
                 name = request.username,
@@ -2773,14 +2790,41 @@ Thank you for your understanding,
         });
     }
 
-    [HttpGet("promocodes/list"), StaffFilter(Access.ManagePromocodes)]
+    [HttpGet("promocodes/list"), StaffFilter]
     public async Task<IEnumerable<dynamic>> GetPromoCodes()
     {
-        return await db.QueryAsync(
-            "SELECT id, code, reward_type AS \"rewardType\", reward_asset_id AS \"assetId\", currency_type AS currency, amount, max_uses AS \"maxUses\", uses, is_active AS \"isActive\", created_at AS \"createdAt\" FROM promo_code ORDER BY id DESC");
+        var rows = await db.QueryAsync<PromoCodeWithRedemptionRow>(
+            "SELECT pc.id, pc.code, pc.reward_type AS \"rewardType\", pc.reward_asset_id AS \"assetId\", pc.currency_type AS currency, pc.amount, pc.max_uses AS \"maxUses\", pc.uses, pc.is_active AS \"isActive\", pc.created_at AS \"createdAt\", r.user_id AS \"userId\", u.username, r.redeemed_at AS \"redeemedAt\" FROM promo_code pc LEFT JOIN promo_code_redemption r ON r.promo_code_id = pc.id LEFT JOIN \"user\" u ON u.id = r.user_id ORDER BY pc.id DESC, r.redeemed_at DESC");
+
+        return rows.GroupBy(row => row.id).Select(group =>
+        {
+            var promoCode = group.First();
+            return (dynamic)new
+            {
+                promoCode.id,
+                promoCode.code,
+                promoCode.rewardType,
+                promoCode.assetId,
+                promoCode.currency,
+                promoCode.amount,
+                promoCode.maxUses,
+                promoCode.uses,
+                promoCode.isActive,
+                promoCode.createdAt,
+                redemptions = group
+                    .Where(row => row.userId.HasValue)
+                    .Select(row => new
+                    {
+                        userId = row.userId!.Value,
+                        row.username,
+                        row.redeemedAt,
+                    })
+                    .ToArray(),
+            };
+        }).ToArray();
     }
 
-    [HttpPost("promocodes/create"), StaffFilter(Access.ManagePromocodes)]
+    [HttpPost("promocodes/create"), StaffFilter]
     public async Task<IActionResult> CreatePromoCode([Required, FromBody] CreatePromoCodeRequest request)
     {
         var rewardType = request.rewardType?.Trim();
@@ -2849,7 +2893,7 @@ Thank you for your understanding,
         throw new Exception("Could not generate a unique promo code.");
     }
 
-    [HttpPost("promocodes/{id:long}/deactivate"), StaffFilter(Access.ManagePromocodes)]
+    [HttpPost("promocodes/{id:long}/deactivate"), StaffFilter]
     public async Task<IActionResult> DeactivatePromoCode(long id)
     {
         var changed = await db.ExecuteAsync(
@@ -2857,6 +2901,96 @@ Thank you for your understanding,
             new { id });
         if (changed == 0)
             return NotFound(new { message = "Promo code not found or already inactive." });
+        return Ok();
+    }
+
+    [HttpGet("site-events"), StaffFilter]
+    public async Task<IEnumerable<SiteEventEntry>> GetSiteEvents()
+    {
+        return await db.QueryAsync<SiteEventEntry>(
+            "SELECT id, topic, text, image_url AS \"imageUrl\", created_at AS \"createdAt\" FROM site_event ORDER BY created_at DESC, id DESC");
+    }
+
+    [HttpPost("site-events"), StaffFilter]
+    [RequestSizeLimit(5 * 1024 * 1024 + 64 * 1024)]
+    public async Task<IActionResult> CreateSiteEvent([FromForm] CreateSiteEventRequest request)
+    {
+        var topic = request.topic?.Trim();
+        var text = request.text?.Trim();
+        var imageUrl = request.imageUrl?.Trim();
+        if (string.IsNullOrWhiteSpace(topic) || topic.Length > 100)
+            return BadRequest(new { message = "Enter an event topic of 1-100 characters." });
+        if (string.IsNullOrWhiteSpace(text) || text.Length > 1000)
+            return BadRequest(new { message = "Enter event text of 1-1,000 characters." });
+        if (request.image is { Length: > 0 } && !string.IsNullOrWhiteSpace(imageUrl))
+            return BadRequest(new { message = "Choose either an uploaded image or an image URL." });
+
+        if (request.image is { Length: > 0 } image)
+        {
+            if (image.Length > 5 * 1024 * 1024)
+                return BadRequest(new { message = "Event images must be 5 MB or smaller." });
+
+            await using var imageStream = image.OpenReadStream();
+            Roblox.Libraries.Imager imageInfo;
+            try
+            {
+                imageInfo = await Roblox.Libraries.Imager.ReadAsync(imageStream);
+            }
+            catch (Exception exception) when (exception is Roblox.Libraries.InvalidImageException or Roblox.Libraries.UnsupportedImageFormatException)
+            {
+                return BadRequest(new { message = "Upload a valid PNG or JPEG image." });
+            }
+
+            if (imageInfo.imageFormat is not (Roblox.Libraries.ImagerFormat.PNG or Roblox.Libraries.ImagerFormat.JPEG) ||
+                imageInfo.width > 4096 || imageInfo.height > 4096)
+                return BadRequest(new { message = "Upload a PNG or JPEG image no larger than 4096 by 4096 pixels." });
+
+            var extension = imageInfo.imageFormat == Roblox.Libraries.ImagerFormat.PNG ? ".png" : ".jpg";
+            var fileName = Guid.NewGuid().ToString("N") + extension;
+            var imageDirectory = Path.Combine(Roblox.Configuration.PublicDirectory, "img", "events");
+            Directory.CreateDirectory(imageDirectory);
+            var imagePath = Path.Combine(imageDirectory, fileName);
+            imageStream.Position = 0;
+            await using (var output = new FileStream(imagePath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                await imageStream.CopyToAsync(output);
+            }
+            imageUrl = "/img/events/" + fileName;
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(imageUrl) || imageUrl.Length > 2048 ||
+                !(imageUrl.StartsWith("/", StringComparison.Ordinal) && !imageUrl.StartsWith("//", StringComparison.Ordinal) ||
+                  Uri.TryCreate(imageUrl, UriKind.Absolute, out var imageUri) &&
+                  (imageUri.Scheme == Uri.UriSchemeHttp || imageUri.Scheme == Uri.UriSchemeHttps)))
+                return BadRequest(new { message = "Enter a valid HTTP(S) image URL or upload an image." });
+        }
+
+        var createdEvent = await db.QuerySingleAsync<SiteEventEntry>(
+            "INSERT INTO site_event (topic, text, image_url, created_by) VALUES (:topic, :text, :imageUrl, :createdBy) RETURNING id, topic, text, image_url AS \"imageUrl\", created_at AS \"createdAt\"",
+            new { topic, text, imageUrl, createdBy = userSession.userId });
+        return Ok(createdEvent);
+    }
+
+    [HttpDelete("site-events/{id:long}"), StaffFilter]
+    public async Task<IActionResult> DeleteSiteEvent(long id)
+    {
+        var imageUrl = await db.QuerySingleOrDefaultAsync<string>(
+            "DELETE FROM site_event WHERE id = :id RETURNING image_url",
+            new { id });
+        if (imageUrl == null)
+            return NotFound(new { message = "Event not found." });
+
+        const string uploadedImagePrefix = "/img/events/";
+        if (imageUrl.StartsWith(uploadedImagePrefix, StringComparison.Ordinal))
+        {
+            var imageDirectory = Path.GetFullPath(Path.Combine(Roblox.Configuration.PublicDirectory, "img", "events"));
+            var imagePath = Path.GetFullPath(Path.Combine(imageDirectory, Path.GetFileName(imageUrl)));
+            if (imagePath.StartsWith(imageDirectory + Path.DirectorySeparatorChar, StringComparison.Ordinal) &&
+                System.IO.File.Exists(imagePath))
+                System.IO.File.Delete(imagePath);
+        }
+
         return Ok();
     }
 

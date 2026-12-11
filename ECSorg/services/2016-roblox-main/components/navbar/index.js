@@ -12,7 +12,7 @@ import Search from "./components/search";
 
 const useNavBarStyles = createUseStyles({
   navbar: {
-    backgroundColor: '#883619',
+    backgroundColor: 'var(--theme-header-bg, #883619)',
     boxSizing: 'border-box',
     height: '40px',
     minHeight: '40px',
@@ -22,7 +22,7 @@ const useNavBarStyles = createUseStyles({
     overflow: 'visible',
     zIndex: 1000,
     '& a.nav-link:focus, & a.nav-link:hover': {
-      color: '#ffeee2',
+      color: 'var(--theme-header-text, #ffeee2)',
     },
   },
   navContainer: {

@@ -14,12 +14,12 @@ const useButtonStyles = createUseStyles({
       boxShadow: '0 1px 3px rgb(150 150 150 / 74%)',
     },
     '&:focus-visible': {
-      outline: '2px solid #9a482b',
+      outline: '2px solid var(--theme-accent, #9a482b)',
       outlineOffset: '1px',
     },
     '&:active': {
-      background: '#9a482b',
-      borderColor: '#89371a',
+      background: 'var(--theme-accent, #9a482b)',
+      borderColor: 'var(--theme-accent-border, #89371a)',
     },
   }
 });

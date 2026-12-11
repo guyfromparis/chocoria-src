@@ -38,18 +38,18 @@ const useFormStyles = createUseStyles({
   saveButton: {
     background: 'white',
     border: '1px solid #c3c3c3',
-    borderRadius: '4px',
+    borderRadius: 0,
     fontSize: '16px',
     padding: '4px 8px',
     cursor: 'pointer',
     '&:focus, &:focus-visible': {
-      outline: '2px solid #9a482b',
+      outline: '2px solid var(--theme-accent, #9a482b)',
       outlineOffset: '1px',
-      boxShadow: '0 0 0 3px rgba(136, 54, 25, 0.35)',
+      boxShadow: '0 0 0 3px var(--theme-focus-shadow, rgba(136, 54, 25, 0.35))',
     },
     '&:active': {
-      background: '#9a482b',
-      borderColor: '#89371a',
+      background: 'var(--theme-accent, #9a482b)',
+      borderColor: 'var(--theme-accent-border, #89371a)',
     },
   },
   genderUnselected: {
