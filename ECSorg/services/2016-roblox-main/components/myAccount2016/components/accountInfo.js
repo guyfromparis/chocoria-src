@@ -1,6 +1,7 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createUseStyles } from "react-jss";
 import getFlag from "../../../lib/getFlag";
+import { getDiscordAccount, setDiscordProfileVisibility } from "../../../services/accountSettings";
 import { setUserDescription } from "../../../services/accountInformation";
 import { alternatePreference, defaultPreference, getLogoPreference, setLogoPreference } from "../../../services/logoPreference";
 import { getTheme, setTheme } from "../../../services/theme";
@@ -10,6 +11,40 @@ import MyAccountStore from "../stores/myAccountStore"
 import useFormStyles from "../styles/forms";
 import GenderSelection from "./genderSelection";
 import Subtitle from "./subtitle";
+
+const useDiscordStyles = createUseStyles({
+  identityRow: {
+    alignItems: 'center',
+    display: 'flex',
+    gap: '12px',
+  },
+  avatar: {
+    borderRadius: '50%',
+    height: '48px',
+    objectFit: 'cover',
+    width: '48px',
+  },
+  discordIcon: {
+    height: '18px',
+    marginRight: '6px',
+    width: '18px',
+  },
+  identityDetails: {
+    flexGrow: 1,
+    minWidth: 0,
+  },
+  accountName: {
+    fontSize: '16px',
+    fontWeight: 600,
+    overflowWrap: 'anywhere',
+  },
+  connectedLabel: {
+    alignItems: 'center',
+    color: '#555',
+    display: 'inline-flex',
+    fontSize: '12px',
+  },
+});
 
 const useEditButtonStyles = createUseStyles({
   editButton: {
@@ -28,9 +63,38 @@ const AccountInfo = props => {
   const store = MyAccountStore.useContainer();
   const auth = AuthenticationStore.useContainer();
   const descRef = useRef(null);
+  const [discordAccount, setDiscordAccount] = useState(null);
+  const [discordSettingsError, setDiscordSettingsError] = useState(null);
 
   const cardStyles = useCardStyles();
+  const discordStyles = useDiscordStyles();
   const s = useFormStyles();
+
+  useEffect(() => {
+    let active = true;
+    getDiscordAccount().then(account => {
+      if (active) setDiscordAccount(account);
+    }).catch(() => {
+      if (active) setDiscordSettingsError("Could not load Discord settings.");
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateDiscordVisibility = async (event) => {
+    const showOnProfile = event.currentTarget.checked;
+    const previousValue = discordAccount.showOnProfile;
+    setDiscordAccount({ ...discordAccount, showOnProfile });
+    setDiscordSettingsError(null);
+    try {
+      await setDiscordProfileVisibility({ showOnProfile });
+    } catch (error) {
+      setDiscordAccount(current => ({ ...current, showOnProfile: previousValue }));
+      setDiscordSettingsError("Could not save your Discord profile setting. Please try again.");
+    }
+  };
+
   return <div className='row'>
     <div className='col-12 mt-2'>
       <Subtitle>Account Info</Subtitle>
@@ -44,6 +108,50 @@ const AccountInfo = props => {
         <p className={s.accountInfoLabel}>Email Address: <span className={s.accountInfoValue}>{store.email}</span> <EditButton onClick={() => {
           store.setModal('CHANGE_EMAIL');
         }}></EditButton></p>
+      </div>
+    </div>
+    <div className='col-12 mt-2'>
+      <Subtitle>Discord</Subtitle>
+      <div className={cardStyles.card + ' p-3'}>
+        {discordSettingsError && <p className='text-danger' role='alert'>{discordSettingsError}</p>}
+        {!discordAccount ? (
+          !discordSettingsError &&           <p className='mb-0'>Loading Discord settings...</p>
+        ) : !discordAccount.linked ? (
+          <p className='mb-0'>No Discord account is linked to this account.</p>
+        ) : <>
+          <div className={discordStyles.identityRow}>
+            {discordAccount.avatarUrl &&
+              <img src={discordAccount.avatarUrl} alt='' className={discordStyles.avatar}/>}
+            <div className={discordStyles.identityDetails}>
+              <div className={discordStyles.connectedLabel}>
+                <img src='/assets/discord-icon.png' alt='' className={discordStyles.discordIcon}/>
+                Discord connected
+              </div>
+              <div className={discordStyles.accountName}>{discordAccount.username}</div>
+              {discordAccount.displayName !== discordAccount.username &&
+                <small className='text-muted'>{discordAccount.displayName}</small>}
+            </div>
+            <a className='btn btn-default btn-sm' href={discordAccount.profileUrl} target='_blank' rel='noopener noreferrer'>
+              Open profile
+            </a>
+          </div>
+          <div className='d-flex align-items-center justify-content-between border-top mt-3 pt-2'>
+            <span className='text-muted'>Discord ID</span>
+            <code>{discordAccount.discordId}</code>
+          </div>
+          <div className='form-check mt-3'>
+            <input
+              id='showDiscordOnProfile'
+              className='form-check-input'
+              type='checkbox'
+              checked={discordAccount.showOnProfile}
+              onChange={updateDiscordVisibility}
+            />
+            <label className='form-check-label' htmlFor='showDiscordOnProfile'>
+              Show my Discord link on my public profile
+            </label>
+          </div>
+        </>}
       </div>
     </div>
     <div className='col-12 mt-2'>

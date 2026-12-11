@@ -11,6 +11,10 @@ export const getUserInfo = ({ userId }) => {
   return request('GET', baseUrl + '/v1/users/' + userId).then(d => d.data)
 }
 
+export const getPublicDiscordProfile = ({ userId }) => {
+  return request('GET', baseUrl + '/v1/users/' + userId + '/discord').then(d => d.data)
+}
+
 export const getUserStatus = ({ userId }) => {
   return request('GET', baseUrl + '/v1/users/' + userId + '/status').then(d => d.data)
 }

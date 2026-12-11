@@ -10,8 +10,10 @@ using Roblox.Services;
 using Roblox.Services.App.FeatureFlags;
 using Roblox.Services.Exceptions;
 using Roblox.Website.Controllers;
+using Roblox.Website.WebsiteServices;
 using Roblox.Website.WebsiteModels;
 using ControllerBase = Roblox.Website.Controllers.ControllerBase;
+using Npgsql;
 
 namespace Roblox.Website.Pages.Auth;
 
@@ -24,6 +26,13 @@ public enum SignupMethod
 
 public class Signup : RobloxPageModel
 {
+    private readonly DiscordOAuthService discordOAuth;
+
+    public Signup(DiscordOAuthService discordOAuth)
+    {
+        this.discordOAuth = discordOAuth;
+    }
+
     [BindProperty]
     public string username { get; set; }
     [BindProperty]
@@ -36,6 +45,24 @@ public class Signup : RobloxPageModel
     public string? inviterUsername { get; set; }
     public string? errorMessage { get; set; }
     public bool signupDisabled { get; set; }
+    public bool discordVerified { get; set; }
+    public bool discordOAuthConfigured => discordOAuth.IsConfigured;
+    [BindProperty(SupportsGet = true)]
+    public string? discordError { get; set; }
+    public string discordAuthorizationUrl
+    {
+        get
+        {
+            var query = new Dictionary<string, string?>();
+            if (applicationId != null)
+                query["applicationId"] = applicationId;
+            if (inviteId != null)
+                query["inviteId"] = inviteId;
+            return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(
+                "/auth/discord?handler=Begin",
+                query);
+        }
+    }
     public bool directSignupEnabled =>
         string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Development", StringComparison.OrdinalIgnoreCase) &&
         string.Equals(Environment.GetEnvironmentVariable("Development__AllowDirectSignup"), "true", StringComparison.OrdinalIgnoreCase);
@@ -71,6 +98,18 @@ public class Signup : RobloxPageModel
     public async Task<IActionResult> OnGet()
     {
         FeatureCheck();
+        discordVerified = discordOAuth.TryGetSignupDiscordIdentity(
+            Request.Cookies[DiscordOAuthService.SignupCookieName],
+            out _);
+        errorMessage = discordError switch
+        {
+            "cancelled" => "Discord authorization was cancelled. Please authorize Discord to continue.",
+            "already_linked" => "That Discord account has already been used to create an account.",
+            "provider_error" => "Discord verification failed. Please try again.",
+            "invalid_state" => "Discord verification expired or could not be validated. Please try again.",
+            "not_configured" => "Discord signup is not configured yet. Please contact the site administrator.",
+            _ => errorMessage,
+        };
         
         if (string.IsNullOrEmpty(applicationId) && string.IsNullOrEmpty(inviteId) && !directSignupEnabled)
         {
@@ -101,6 +140,17 @@ public class Signup : RobloxPageModel
     public async Task<IActionResult> OnPost()
     {
         // Error messages are intentionally vague. Let's keep it that way.
+
+        if (!discordOAuth.TryGetSignupDiscordIdentity(
+                Request.Cookies[DiscordOAuthService.SignupCookieName],
+                out var discordIdentity) ||
+            discordIdentity == null)
+        {
+            errorMessage = discordOAuth.IsConfigured
+                ? "Authorize Discord before creating your account."
+                : "Discord signup is not configured yet. Please contact the site administrator.";
+            return new PageResult();
+        }
         
         if (string.IsNullOrEmpty(applicationId) && string.IsNullOrEmpty(inviteId) && !directSignupEnabled)
         {
@@ -227,6 +277,12 @@ public class Signup : RobloxPageModel
             errorMessage = "Registration is not available at this time. Try again in a few hours, or contact a staff member.";
             return new PageResult();
         }
+
+        if (await services.users.IsDiscordAccountLinked(discordIdentity.Id))
+        {
+            errorMessage = "That Discord account has already been used to create an account.";
+            return new PageResult();
+        }
         
         // Created user, so add final cooldown
         var signupFinalKey = method == SignupMethod.Direct
@@ -252,7 +308,22 @@ public class Signup : RobloxPageModel
         try
         {
             createdUser =
-                await services.users.CreateUser(username, password, Gender.Unknown);
+                await services.users.CreateUser(
+                    username,
+                    password,
+                    Gender.Unknown,
+                    discordUserId: discordIdentity.Id,
+                    discordUsername: discordIdentity.Username,
+                    discordGlobalName: discordIdentity.GlobalName,
+                    discordAvatarHash: discordIdentity.AvatarHash);
+        }
+        catch (PostgresException exception) when (
+            exception.SqlState == PostgresErrorCodes.UniqueViolation &&
+            exception.ConstraintName == "user_discord_user_id_unique")
+        {
+            await services.cooldown.ResetCooldown(signupFinalKey);
+            errorMessage = "That Discord account has already been used to create an account.";
+            return new PageResult();
         }
         catch (Exception)
         {
@@ -274,6 +345,9 @@ public class Signup : RobloxPageModel
         }
 
         var sess = await services.users.CreateSession(createdUser.userId);
+        Response.Cookies.Delete(
+            DiscordOAuthService.SignupCookieName,
+            DiscordOAuthService.CreateSignupCookieOptions(Request));
         var sessionCookie = Roblox.Website.Middleware.SessionMiddleware.CreateJwt(new Middleware.JwtEntry()
         {
             sessionId = sess,

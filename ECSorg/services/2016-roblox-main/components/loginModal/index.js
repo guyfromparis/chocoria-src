@@ -58,7 +58,7 @@ const LoginModal = props => {
   const s = useLoginModalStyles();
   const userRef = useRef(null);
   const passRef = useRef(null);
-  const [locked, setLocked] = useState(null);
+  const [locked, setLocked] = useState(false);
   const [error, setError] = useState(null);
 
   return <div className={s.wrapper}>
@@ -73,20 +73,34 @@ const LoginModal = props => {
             setLocked(true);
             const username = userRef.current.value;
             const password = passRef.current.value;
-            login({ username, password }).then(userInfo => {
-              console.log(userInfo);
-              window.location.reload();
-            })
-              .catch(e => {
-                if (e.response && e.response.data) {
-                  setError(e.response.data.errors[0].message);
-                } else {
-                  setError(e.message);
+            (async () => {
+              try {
+                await login({ username, password });
+                const sessionResponse = await fetch('/apisite/users/v1/users/authenticated', {
+                  credentials: 'same-origin',
+                  cache: 'no-store',
+                  headers: {
+                    Accept: 'application/json',
+                  },
+                });
+                const sessionUrl = new URL(sessionResponse.url, window.location.href);
+                if (sessionResponse.redirected && sessionUrl.pathname.startsWith('/auth/')) {
+                  window.location.assign(sessionUrl.href);
+                  return;
                 }
-              })
-              .finally(() => {
+                if (!sessionResponse.ok) {
+                  throw new Error("Login succeeded, but your session could not be verified. Please try again.");
+                }
+                const userInfo = await sessionResponse.json();
+                if (!userInfo || !userInfo.id) {
+                  throw new Error("Login succeeded, but your session could not be verified. Please try again.");
+                }
+                window.location.assign('/home');
+              } catch (e) {
+                setError(e.response?.data?.errors?.[0]?.message || e.message || "Could not log in. Please try again.");
                 setLocked(false);
-              })
+              }
+            })();
           }}>Log In</button>
         </div>
         <div className='col-6'>

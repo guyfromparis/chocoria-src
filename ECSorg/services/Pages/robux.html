@@ -8,6 +8,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600" rel="stylesheet">
     <style>
+html {
+  min-height: 100%;
+  background: #e5e5e5;
+}
+
 :root {
   color-scheme: light;
   font-family: "Source Sans Pro", Helvetica, Arial, sans-serif;
@@ -24,7 +29,7 @@
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100%;
   margin: 0;
   background: #e5e5e5;
 }
@@ -294,5 +299,34 @@ body {
         </div>
       </div>
     </main>
+    <script>
+      (function () {
+        var frame = window.frameElement;
+        if (!frame) return;
+
+        var scheduled = false;
+        var resizeFrame = function () {
+          if (scheduled) return;
+          scheduled = true;
+          window.requestAnimationFrame(function () {
+            scheduled = false;
+            var height = Array.prototype.reduce.call(document.body.children, function (maxHeight, child) {
+              if (child.tagName === "SCRIPT") return maxHeight;
+              var bounds = child.getBoundingClientRect();
+              var marginBottom = parseFloat(window.getComputedStyle(child).marginBottom) || 0;
+              return Math.max(maxHeight, bounds.bottom + window.pageYOffset + marginBottom);
+            }, 0);
+            if (height > 0) frame.style.height = Math.ceil(height) + "px";
+          });
+        };
+
+        window.addEventListener("load", resizeFrame);
+        window.addEventListener("resize", resizeFrame);
+        if (window.ResizeObserver) {
+          new ResizeObserver(resizeFrame).observe(document.body);
+        }
+        resizeFrame();
+      })();
+    </script>
   </body>
 </html>

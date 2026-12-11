@@ -69,6 +69,7 @@ body {
 }
 
 .studio-button {
+  display: inline-block;
   min-height: 34px;
   margin-top: 24px;
   padding: 6px 12px;
@@ -79,6 +80,14 @@ body {
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.studio-button:hover,
+.studio-button:focus-visible {
+  background: #029b4a;
+  color: #fff;
+  text-decoration: none;
 }
 
 .continue-link {
@@ -234,9 +243,8 @@ body {
       <div class="hero-content">
         <img class="studio-icon" src="assets/roblox-studio-icon.png" alt="">
         <h1>JOIN THE #1 USER-GENERATED GAMING COMMUNITY</h1>
-        <p>Our FREE platform enables anyone to push the limits of their imagination by creating immersive 3D multiplayer games and easily publish them to millions of players.</p></p>
-        <button class="studio-button" type="button">Open Chocoria Studio</button>
-        <a class="continue-link" href="/develop" target="_top">Continue to Develop page</a>
+        <p>Our FREE platform enables anyone to push the limits of their imagination by creating immersive 3D multiplayer games and easily publish them to millions of players.</p>
+        <a class="studio-button" href="/develop" target="_top">Open Chocoria Studio</a>
       </div>
     </header>
     <main class="developer-content">
@@ -270,5 +278,34 @@ Robust asset library.</p>
         <a href="http://developer.roblox.com/forum/index">Dev Community</a>
       </nav>
     </main>
+    <script>
+      (function () {
+        var frame = window.frameElement;
+        if (!frame) return;
+
+        var scheduled = false;
+        var resizeFrame = function () {
+          if (scheduled) return;
+          scheduled = true;
+          window.requestAnimationFrame(function () {
+            scheduled = false;
+            var height = Array.prototype.reduce.call(document.body.children, function (maxHeight, child) {
+              if (child.tagName === "SCRIPT") return maxHeight;
+              var bounds = child.getBoundingClientRect();
+              var marginBottom = parseFloat(window.getComputedStyle(child).marginBottom) || 0;
+              return Math.max(maxHeight, bounds.bottom + window.pageYOffset + marginBottom);
+            }, 0);
+            if (height > 0) frame.style.height = Math.ceil(height) + "px";
+          });
+        };
+
+        window.addEventListener("load", resizeFrame);
+        window.addEventListener("resize", resizeFrame);
+        if (window.ResizeObserver) {
+          new ResizeObserver(resizeFrame).observe(document.body);
+        }
+        resizeFrame();
+      })();
+    </script>
   </body>
 </html>

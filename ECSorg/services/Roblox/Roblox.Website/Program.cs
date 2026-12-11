@@ -80,6 +80,9 @@ Roblox.Website.Controllers.ThumbnailsControllerV1.StartThumbnailFixLoop();
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddDataProtection();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<Roblox.Website.WebsiteServices.DiscordOAuthService>();
 builder.Services.AddControllers().AddJsonOptions(o =>
 {
     o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());

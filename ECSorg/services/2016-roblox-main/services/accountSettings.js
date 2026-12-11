@@ -37,3 +37,13 @@ export const setTradeValue = ({ newValue }) => {
     tradeValue: newValue,
   });
 }
+
+export const getDiscordAccount = () => {
+  return request('GET', getFullUrl('accountsettings', '/v1/discord')).then(d => d.data);
+}
+
+export const setDiscordProfileVisibility = ({ showOnProfile }) => {
+  return request('PATCH', getFullUrl('accountsettings', '/v1/discord'), {
+    showOnProfile,
+  });
+}

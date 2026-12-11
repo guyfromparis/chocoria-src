@@ -326,7 +326,7 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
                     Log In
                 </button>
                 <div class="navbar-brand hidden-xs">
-                    <img alt="Chocoria" class="robloxLogo" src="/img/logo_R.svg">
+                    <img alt="Chocoria" class="robloxLogo" src="/img/logo_r.svg">
                 </div>
                 <ul id="TopLeftNavLinks" class="nav navbar-nav">
                     <li id="PlayLink" class="pull-left"><a href="#RollerContainer" onclick="return scrollTo(1, '#RollerContainer');">Play</a></li>
@@ -348,7 +348,7 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         <div class="form-group">
             <input type="submit" id="LoginButton" class="form-control" value="Log In" rbx-form-interaction="" name="submitLogin">
         </div>
-        <a id="HeaderForgotPassword" class="navbar-link" href="https://www.roblox.com/login/forgotPasswordOrUsername/">Forgot Username/Password?</a>
+        <a id="HeaderForgotPassword" class="navbar-link" href="/auth/password-reset">Forgot Username/Password?</a>
         <input id="ReturnUrl" name="ReturnUrl" type="hidden" value="" autocomplete="off">
     </form>
     <div id="LoginError" class="text-danger" role="status" aria-live="polite"></div>
@@ -436,6 +436,65 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         background-image: url('https://images.rbxcdn.com/a0afd0556163477e1023c5aa55d1b9f6.png');
         background-repeat: no-repeat;
     }
+    .discord-signup-actions {
+        margin: 0 0 8px;
+        text-align: center;
+    }
+    .discord-signup-button {
+        align-items: center;
+        background-color: #5865f2;
+        border-radius: 4px;
+        color: #fff !important;
+        display: inline-flex;
+        font-size: 16px;
+        font-weight: 600;
+        gap: 10px;
+        justify-content: center;
+        min-height: 44px;
+        padding: 8px 18px;
+        text-decoration: none !important;
+    }
+    .discord-signup-button:hover,
+    .discord-signup-button:focus {
+        background-color: #4752c4;
+        color: #fff !important;
+    }
+    .discord-signup-button img {
+        filter: brightness(0) invert(1);
+        height: 24px;
+        width: 24px;
+    }
+    .discord-signup-status {
+        margin: 4px 0 0;
+    }
+    .discord-profile-preview {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin: 6px 0 8px;
+    }
+    .discord-profile-preview img {
+        border-radius: 50%;
+        height: 40px;
+        object-fit: cover;
+        width: 40px;
+    }
+    .discord-profile-preview p {
+        margin: 0;
+    }
+    #discord-profile-preview[hidden] {
+        display: none !important;
+    }
+    #discord-signup-fields[hidden] {
+        display: none !important;
+    }
+    @media (min-width: 768px) {
+        #SignUpFormContainer {
+            position: relative;
+            top: -32px;
+        }
+    }
 </style>
 
 
@@ -443,8 +502,25 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
     
 
     <div class="signup-container ng-scope" ng-controller="SignupController">
+        <div class="discord-signup-actions">
+            <a class="discord-signup-button" href="/auth/discord?handler=Begin&amp;returnTo=index" id="discord-signup-button">
+                <img src="/assets/discord-icon.png" alt=""/>
+                <span>Continue with Discord</span>
+            </a>
+            <p class="discord-signup-status" id="discord-signup-status" role="status" aria-live="polite">
+                Connect Discord to continue creating an account.
+            </p>
+            <div class="discord-profile-preview" id="discord-profile-preview" hidden>
+                <img id="discord-profile-avatar" src="/assets/discord-icon.png" alt=""/>
+                <div>
+                    <p><strong id="discord-profile-display-name"></strong></p>
+                    <p>Discord ID: <code id="discord-profile-id"></code></p>
+                    <a id="discord-profile-link" target="_blank" rel="noopener noreferrer">Open Discord profile</a>
+                </div>
+            </div>
+        </div>
         <div class="signup-input-area ng-invalid ng-dirty ng-valid-parse ng-invalid-password ng-valid-birthday ng-invalid-match" ng-form="" name="signupForm" rbx-form-context="" context="RollerCoaster">
-         
+        <div id="discord-signup-fields" hidden>
 
 <img src="/timg/rbx" style="position: absolute">
 <div class="form-group" ng-class="{'has-error' : (badSubmit || signupForm.username.$dirty) &amp;&amp; signupForm.username.$invalid, 'has-success': (signupForm.username.$dirty &amp;&amp; signupForm.username.$valid) }">
@@ -807,8 +883,59 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
             </noscript>
             <div id="GeneralErrorText" class="input-validation-large alert-warning font-bold ng-binding ng-hide" ng-show="signupForm.$generalError" ng-bind="signupForm.$generalErrorText" ng-click="signupForm.$generalError=false"></div>
         </div>
+        </div>
     </div>
 </div>
+
+<script type="text/javascript">
+    (function () {
+        var fields = document.getElementById("discord-signup-fields");
+        var status = document.getElementById("discord-signup-status");
+        var buttonLabel = document.querySelector("#discord-signup-button span");
+        var preview = document.getElementById("discord-profile-preview");
+        var errorMessages = {
+            already_linked: "That Discord account has already been used to create an account.",
+            cancelled: "Discord authorization was cancelled. Please try again.",
+            invalid_state: "Discord verification expired or could not be validated. Please try again.",
+            not_configured: "Discord signup is not configured yet.",
+            provider_error: "Discord verification failed. Please try again."
+        };
+        var error = new URLSearchParams(window.location.search).get("discordError");
+        if (error && errorMessages[error]) {
+            status.textContent = errorMessages[error];
+        }
+
+        fetch("/auth/discord?handler=Status", {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error("Could not check Discord verification.");
+            }
+            return response.json();
+        }).then(function (identity) {
+            if (!identity.verified) {
+                return;
+            }
+
+            fields.hidden = false;
+            preview.hidden = false;
+            status.textContent = "Discord connected. Complete the form below to create your account.";
+            buttonLabel.textContent = "Switch Discord account";
+            document.getElementById("discord-profile-display-name").textContent = identity.username;
+            document.getElementById("discord-profile-id").textContent = identity.discordId;
+            document.getElementById("discord-profile-link").href = identity.profileUrl;
+            if (identity.avatarUrl) {
+                document.getElementById("discord-profile-avatar").src = identity.avatarUrl;
+            }
+        }).catch(function () {
+            status.textContent = "Could not check Discord verification. Refresh the page and try again.";
+        });
+    })();
+</script>
 
 <script type="text/javascript">
     var Roblox = Roblox || {};
@@ -1173,6 +1300,27 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
             return response;
         }).then(async function (response) {
             if (response.ok) {
+                var sessionResponse = await fetch("/apisite/users/v1/users/authenticated", {
+                    credentials: "same-origin",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+                var sessionUrl = new URL(sessionResponse.url, window.location.href);
+                if (sessionResponse.redirected && sessionUrl.pathname.indexOf("/auth/") === 0) {
+                    window.location.assign(sessionUrl.href);
+                    return;
+                }
+                if (!sessionResponse.ok) {
+                    errorElement.textContent = "Your login was accepted, but your session could not be verified. Please try again.";
+                    return;
+                }
+                var session = await sessionResponse.json();
+                if (!session || !session.id) {
+                    errorElement.textContent = "Your login was accepted, but your session could not be verified. Please try again.";
+                    return;
+                }
                 window.location.assign("/home");
                 return;
             }

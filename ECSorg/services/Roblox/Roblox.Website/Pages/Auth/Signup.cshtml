@@ -17,7 +17,7 @@
                 @if (Model.invite != null)
                 {
                     <p>You have been invited to this website by <span class="fw-bolder">@Model.inviterUsername</span>.</p>
-                    <p>To sign up, just enter a username and password.</p>
+                    <p>Authorize Discord, then choose a username and password.</p>
                     {
                         // Password notice only applies to invited users. Application users can recover through matrix account.
                     }
@@ -25,25 +25,40 @@
                 }
                 @if (Model.directSignupEnabled && Model.applicationId == null && Model.inviteId == null)
                 {
-                    <p>Local development signup is enabled. Enter a username and password to create an account.</p>
+                    <p>Local development signup is enabled. Discord authorization is still required.</p>
                 }
                 else
                 {
                     @if (Model.invite == null)
                     {
-                        <p>To sign up, just enter a username and password.</p>
+                        <p>Authorize Discord, then choose a username and password.</p>
                     }
                 }
                 @if (Model.errorMessage != null)
                 {
                     <p class="text-danger">@Model.errorMessage</p>
                 }
-                <form method="post">
-                    <input disabled="@Model.signupDisabled" type="text" placeholder="Username" name="username" class="form-control mb-1"/>
-                    <input disabled="@Model.signupDisabled" type="password" placeholder="Password" name="password" class="form-control mb-1"/>
-                    @Html.AntiForgeryToken()
-                    <input disabled="@Model.signupDisabled" class="btn btn-primary mt-2" type="submit" value="Sign Up" id="signup-submit"/>
-                </form>
+                @if (!Model.discordVerified)
+                {
+                    <p>Authorize your Discord account before creating a Chocoria account.</p>
+                    @if (Model.discordOAuthConfigured)
+                    {
+                        <a class="btn btn-primary mt-2" href="@Model.discordAuthorizationUrl">Continue with Discord</a>
+                    }
+                    else
+                    {
+                        <p class="text-warning">Discord signup is not configured yet.</p>
+                    }
+                }
+                else
+                {
+                    <form method="post">
+                        <input disabled="@Model.signupDisabled" type="text" placeholder="Username" name="username" class="form-control mb-1"/>
+                        <input disabled="@Model.signupDisabled" type="password" placeholder="Password" name="password" class="form-control mb-1"/>
+                        @Html.AntiForgeryToken()
+                        <input disabled="@Model.signupDisabled" class="btn btn-primary mt-2" type="submit" value="Sign Up" id="signup-submit"/>
+                    </form>
+                }
             </div>
         </div>
     </div>

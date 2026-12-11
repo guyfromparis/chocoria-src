@@ -27,6 +27,18 @@ const useHeaderStyles = createUseStyles({
     fontSize: '16px',
     fontWeight: 300,
   },
+  discordProfile: {
+    alignItems: 'center',
+    color: '#5865f2',
+    display: 'inline-flex',
+    fontSize: '14px',
+    gap: '6px',
+    margin: '4px 0 8px',
+  },
+  discordIcon: {
+    height: '18px',
+    width: '18px',
+  },
   dropdown: {
     float: 'right',
   },
@@ -196,6 +208,12 @@ const ProfileHeader = props => {
                   }}>Update Status</p>
               </div> : (!store.status || !store.status.status) ? <p>&emsp;</p> : <p className={s.userStatus}>&quot;{store.status.status}&quot;</p>
               }
+              {store.discordProfile && <p className={s.discordProfile}>
+                <img className={s.discordIcon} src='/assets/discord-icon.png' alt=''/>
+                <a href={store.discordProfile.profileUrl} target='_blank' rel='noopener noreferrer'>
+                  Discord: {store.discordProfile.username}
+                </a>
+              </p>}
               <div className='row'>
                 <RelationshipStatistics id='friends' label='Friends' value={store.friends?.length} userId={store.userId}/>
                 <RelationshipStatistics id='followers' label='Followers' value={store.followersCount} userId={store.userId}/>

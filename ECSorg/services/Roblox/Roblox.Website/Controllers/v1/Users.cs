@@ -6,6 +6,7 @@ using Roblox.Models.Users;
 using Roblox.Exceptions.Services.Users;
 using Roblox.Services.Exceptions;
 using Roblox.Models;
+using Roblox.Website.WebsiteServices;
 
 namespace Roblox.Website.Controllers;
 
@@ -44,6 +45,21 @@ public class UsersControllerV1 : ControllerBase
             info.created,
             isBanned,
             postCount
+        };
+    }
+
+    [HttpGet("users/{userId:long}/discord")]
+    public async Task<dynamic> GetPublicDiscordProfile(long userId)
+    {
+        var account = await services.users.GetDiscordAccount(userId);
+        if (account == null || !account.showOnProfile)
+            return new { visible = false };
+
+        return new
+        {
+            visible = true,
+            username = account.discordUsername,
+            profileUrl = DiscordOAuthService.GetProfileUrl(account.discordUserId),
         };
     }
 

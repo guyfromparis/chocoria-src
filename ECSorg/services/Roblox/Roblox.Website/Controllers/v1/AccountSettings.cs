@@ -1,7 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using Dapper;
 using Microsoft.AspNetCore.Mvc;
+using Roblox.Exceptions;
 using Roblox.Website.WebsiteModels;
+using Roblox.Website.WebsiteServices;
 
 namespace Roblox.Website.Controllers;
 
@@ -14,7 +16,7 @@ public class AccountSettingsControllerV1 : ControllerBase
     {
         return new
         {
-            emailAddress = "info@economysimulator.com",
+            emailAddress = "info@chocoria.com",
             verified = true,
         };
     }
@@ -96,4 +98,42 @@ public class AccountSettingsControllerV1 : ControllerBase
     {
         await services.accountInformation.SetUserTradeValue(safeUserSession.userId, request.tradeValue);
     }
+
+    [HttpGet("discord")]
+    public async Task<dynamic> GetDiscordAccount()
+    {
+        var account = await services.users.GetDiscordAccount(safeUserSession.userId);
+        if (account == null)
+            return new { linked = false };
+
+        return new
+        {
+            linked = true,
+            discordId = account.discordUserId,
+            username = account.discordUsername,
+            displayName = string.IsNullOrWhiteSpace(account.discordGlobalName)
+                ? account.discordUsername
+                : account.discordGlobalName,
+            avatarUrl = DiscordOAuthService.GetAvatarUrl(account.discordUserId, account.discordAvatarHash),
+            profileUrl = DiscordOAuthService.GetProfileUrl(account.discordUserId),
+            showOnProfile = account.showOnProfile,
+        };
+    }
+
+    [HttpPatch("discord")]
+    public async Task SetDiscordProfileVisibility([Required, FromBody] SetDiscordProfileVisibilityRequest request)
+    {
+        if (!await services.users.SetDiscordProfileVisibility(
+                safeUserSession.userId,
+                request.showOnProfile))
+        {
+            throw new BadRequestException(0, "A Discord account must be linked first.");
+        }
+    }
+}
+
+public sealed class SetDiscordProfileVisibilityRequest
+{
+    [Required]
+    public bool showOnProfile { get; set; }
 }

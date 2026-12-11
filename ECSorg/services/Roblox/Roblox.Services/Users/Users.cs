@@ -50,6 +50,37 @@ public class UsersService : ServiceBase, IService
         return await IsNameAvailableForNameChange(0, username);
     }
 
+    public async Task<bool> IsDiscordAccountLinked(string discordUserId)
+    {
+        var existingUser = await db.QuerySingleOrDefaultAsync(
+            "SELECT id FROM \"user\" WHERE discord_user_id = :discord_user_id",
+            new { discord_user_id = discordUserId });
+        return existingUser != null;
+    }
+
+    public async Task<DiscordAccountEntry?> GetDiscordAccount(long userId)
+    {
+        return await db.QuerySingleOrDefaultAsync<DiscordAccountEntry>(
+            "SELECT discord_user_id as discordUserId, discord_username as discordUsername, " +
+            "discord_global_name as discordGlobalName, discord_avatar_hash as discordAvatarHash, " +
+            "discord_profile_visible as showOnProfile FROM \"user\" " +
+            "WHERE id = :user_id AND discord_user_id IS NOT NULL",
+            new { user_id = userId });
+    }
+
+    public async Task<bool> SetDiscordProfileVisibility(long userId, bool showOnProfile)
+    {
+        var rowsUpdated = await db.ExecuteAsync(
+            "UPDATE \"user\" SET discord_profile_visible = :show_on_profile " +
+            "WHERE id = :user_id AND discord_user_id IS NOT NULL",
+            new
+            {
+                user_id = userId,
+                show_on_profile = showOnProfile,
+            });
+        return rowsUpdated > 0;
+    }
+
     public async Task<IAsyncDisposable> AcquireEconomyLock(long userId)
     {
         var result = await Cache.redLock.CreateLockAsync("EconomyLockV2:User:" + userId, TimeSpan.FromSeconds(5));
@@ -949,7 +980,15 @@ public class UsersService : ServiceBase, IService
         return result;
     }
 
-    public async Task<UserId> CreateUser(string username, string password, Gender gender, long? overrideUserId = null)
+    public async Task<UserId> CreateUser(
+        string username,
+        string password,
+        Gender gender,
+        long? overrideUserId = null,
+        string? discordUserId = null,
+        string? discordUsername = null,
+        string? discordGlobalName = null,
+        string? discordAvatarHash = null)
     {
         if (!Enum.IsDefined(gender))
             throw new ArgumentException(nameof(gender) + " is invalid: " + gender);
@@ -980,6 +1019,10 @@ public class UsersService : ServiceBase, IService
                     username,
                     password = hasher.Hash(password),
                     id = userId,
+                    discord_user_id = discordUserId,
+                    discord_username = discordUsername,
+                    discord_global_name = discordGlobalName,
+                    discord_avatar_hash = discordAvatarHash,
                 });
             }
             else
@@ -989,6 +1032,10 @@ public class UsersService : ServiceBase, IService
                 {
                     username,
                     password = h,
+                    discord_user_id = discordUserId,
+                    discord_username = discordUsername,
+                    discord_global_name = discordGlobalName,
+                    discord_avatar_hash = discordAvatarHash,
                 });
             }
 

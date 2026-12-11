@@ -4,13 +4,14 @@ import getFlag from "../../../lib/getFlag";
 import { getFollowersCount, getFollowingsCount, getFriends, getFriendStatus, isAuthenticatedUserFollowingUserId } from "../../../services/friends";
 import { getUserGames } from "../../../services/games";
 import { getUserGroups } from "../../../services/groups";
-import { getPreviousUsernames, getUserInfo, getUserStatus } from "../../../services/users";
+import { getPreviousUsernames, getPublicDiscordProfile, getUserInfo, getUserStatus } from "../../../services/users";
 
 const UserProfileStore = createContainer(() => {
   const [userId, setUserId] = useState(null);
   const [username, setUsername] = useState(null);
   const [lastError, setLastError] = useState(null);
   const [userInfo, setUserInfo] = useState(null);
+  const [discordProfile, setDiscordProfile] = useState(null);
   const [status, setStatus] = useState(null);
   const [previousNames, setPreviousNames] = useState(null);
   const [friends, setFriends] = useState(null);
@@ -29,6 +30,12 @@ const UserProfileStore = createContainer(() => {
       setUsername(result.name);
     }).catch(e => {
       setLastError('InvalidUserId');
+    });
+    setDiscordProfile(null);
+    getPublicDiscordProfile({ userId }).then(profile => {
+      if (profile.visible) setDiscordProfile(profile);
+    }).catch(() => {
+      setDiscordProfile(null);
     });
     getPreviousUsernames({ userId: userId }).then(setPreviousNames);
     if (getFlag('userProfileUserStatusEnabled', true))
@@ -54,6 +61,7 @@ const UserProfileStore = createContainer(() => {
 
     username,
     userInfo,
+    discordProfile,
 
     status,
     setStatus,

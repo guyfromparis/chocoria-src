@@ -86,6 +86,9 @@ services:
       BotAuthorization: ${BOT_AUTHORIZATION:-local-bot-token}
       RccAuthorization: ${RCC_AUTHORIZATION:-local-rcc-token}
       OwnerUserId: ${OWNER_USER_ID:-1}
+      Discord__ClientId: ${DISCORD_CLIENT_ID:-}
+      Discord__ClientSecret: ${DISCORD_CLIENT_SECRET:-}
+      Discord__RedirectUri: ${DISCORD_REDIRECT_URI:-}
     volumes:
       - website-storage:/data/storage
       - website-public:/data/public

@@ -16,7 +16,7 @@ const useStyles = createUseStyles({
 
 /**
  * Player headshot
- * @param {{id: number; name: string; size?: string;}} props 
+ * @param {{id: number; name: string; size?: string;}} props
  * @returns 
  */
 const PlayerHeadshot = (props) => {
