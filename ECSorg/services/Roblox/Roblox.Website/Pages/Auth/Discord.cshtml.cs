@@ -60,7 +60,7 @@ public class Discord : RobloxPageModel
         return BeginFlow(DiscordOAuthService.SignupPurpose, returnUrl, null);
     }
 
-    public IActionResult OnGetBeginLogin()
+    public IActionResult OnGetBeginLogin(string? returnTo)
     {
         try
         {
@@ -68,14 +68,21 @@ public class Discord : RobloxPageModel
         }
         catch (RobloxException)
         {
-            return Redirect("/login?discordError=login_disabled");
+            return Redirect(string.Equals(returnTo, "index", StringComparison.Ordinal)
+                ? "/index.html?discordError=discord_login_disabled"
+                : "/login?discordError=login_disabled");
         }
 
         if (userSession != null)
             return Redirect("/home");
         if (!discordOAuth.IsConfigured)
-            return Redirect("/login?discordError=not_configured");
-        return BeginFlow(DiscordOAuthService.LoginPurpose, "/home", null);
+            return Redirect(string.Equals(returnTo, "index", StringComparison.Ordinal)
+                ? "/index.html?discordError=discord_login_not_configured"
+                : "/login?discordError=not_configured");
+        var returnUrl = string.Equals(returnTo, "index", StringComparison.Ordinal)
+            ? "/index.html"
+            : "/login";
+        return BeginFlow(DiscordOAuthService.LoginPurpose, returnUrl, null);
     }
 
     public async Task<IActionResult> OnGetBeginLink()
@@ -195,7 +202,7 @@ public class Discord : RobloxPageModel
             return Redirect(GetFlowErrorUrl(flow, "account_locked"));
 
         await CreateSessionAndSetCookie(userId.Value);
-        return LocalRedirect(flow.ReturnUrl);
+        return LocalRedirect("/home");
     }
 
     private async Task<IActionResult> CompleteLink(
@@ -258,10 +265,11 @@ public class Discord : RobloxPageModel
 
     private static string GetFlowErrorUrl(DiscordOAuthFlow flow, string error)
     {
-        var returnUrl = flow.Purpose == DiscordOAuthService.LoginPurpose
-            ? "/login"
-            : flow.ReturnUrl;
-        return QueryHelpers.AddQueryString(returnUrl, "discordError", error);
+        var errorCode = flow.Purpose == DiscordOAuthService.LoginPurpose &&
+                        flow.ReturnUrl == "/index.html"
+            ? "discord_login_" + error
+            : error;
+        return QueryHelpers.AddQueryString(flow.ReturnUrl, "discordError", errorCode);
     }
 
     private static string BuildSignupReturnUrl(string? applicationId, string? inviteId, string? returnTo)

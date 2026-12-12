@@ -309,6 +309,38 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         line-height: 1.2;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
     }
+    .discord-login-actions {
+        clear: both;
+        margin: -5px 15px 8px;
+        text-align: right;
+    }
+    .discord-login-button {
+        align-items: center;
+        background-color: #5865f2;
+        border-radius: 4px;
+        color: #fff !important;
+        display: inline-flex;
+        font-weight: 600;
+        gap: 8px;
+        min-height: 38px;
+        padding: 6px 12px;
+        text-decoration: none !important;
+    }
+    .discord-login-button:hover,
+    .discord-login-button:focus {
+        background-color: #4752c4;
+        color: #fff !important;
+    }
+    .discord-login-button img {
+        filter: brightness(0) invert(1);
+        height: 20px;
+        width: 20px;
+    }
+    @media (max-width: 767px) {
+        .discord-login-actions {
+            text-align: left;
+        }
+    }
     @media (max-width: 767px) {
         #game-credits {
             left: 16px;
@@ -351,6 +383,12 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         <a id="HeaderForgotPassword" class="navbar-link" href="/auth/password-reset">Forgot Username/Password?</a>
         <input id="ReturnUrl" name="ReturnUrl" type="hidden" value="" autocomplete="off">
     </form>
+    <div class="discord-login-actions">
+        <a class="discord-login-button" href="/auth/discord?handler=BeginLogin&amp;returnTo=index">
+            <img src="/assets/discord-icon.png" alt=""/>
+            <span>Sign in with Discord</span>
+        </a>
+    </div>
     <div id="LoginError" class="text-danger" role="status" aria-live="polite"></div>
 </div>
         </div>
@@ -900,8 +938,20 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
             not_configured: "Discord signup is not configured yet.",
             provider_error: "Discord verification failed. Please try again."
         };
+        var loginErrorMessages = {
+            discord_login_account_locked: "This account is locked. Please contact customer support.",
+            discord_login_cancelled: "Discord sign-in was cancelled.",
+            discord_login_invalid_state: "Discord sign-in expired. Please try again.",
+            discord_login_login_disabled: "Login is disabled at this time.",
+            discord_login_not_configured: "Discord sign-in is not configured yet.",
+            discord_login_not_linked: "This Discord account is not linked to a Chocoria account. Sign in with your security cookie and connect Discord in Account Settings.",
+            discord_login_provider_error: "Discord sign-in failed. Please try again.",
+            discord_login_rate_limited: "Too many login attempts. Please wait a few seconds."
+        };
         var error = new URLSearchParams(window.location.search).get("discordError");
-        if (error && errorMessages[error]) {
+        if (error && loginErrorMessages[error]) {
+            document.getElementById("LoginError").textContent = loginErrorMessages[error];
+        } else if (error && errorMessages[error]) {
             status.textContent = errorMessages[error];
         }
 

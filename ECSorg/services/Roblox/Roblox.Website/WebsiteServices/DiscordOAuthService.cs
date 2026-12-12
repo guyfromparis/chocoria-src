@@ -242,7 +242,8 @@ public sealed class DiscordOAuthService
         purpose switch
         {
             SignupPurpose => userId == null && IsSignupReturnUrl(returnUrl),
-            LoginPurpose => userId == null && returnUrl == "/login",
+            LoginPurpose => userId == null &&
+                            (returnUrl == "/login" || returnUrl == "/index.html"),
             LinkPurpose => userId > 0 && returnUrl == "/My/Account.aspx",
             _ => false,
         };
