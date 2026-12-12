@@ -1,7 +1,6 @@
 const storageKey = 'rbx_logo_v1';
 const defaultPreference = 'default';
 const alternatePreference = 'alternate';
-const logoPreferenceChangedEvent = 'rbx-logo-preference-changed';
 
 const getLogoPreference = () => {
   if (typeof window === 'undefined') return defaultPreference;
@@ -16,7 +15,6 @@ const setLogoPreference = preference => {
     storageKey,
     preference === alternatePreference ? alternatePreference : defaultPreference,
   );
-  window.dispatchEvent(new Event(logoPreferenceChangedEvent));
 };
 
 export {
@@ -24,5 +22,4 @@ export {
   setLogoPreference,
   defaultPreference,
   alternatePreference,
-  logoPreferenceChangedEvent,
 };

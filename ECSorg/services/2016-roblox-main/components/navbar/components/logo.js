@@ -4,14 +4,13 @@ import NavigationStore from "../../../stores/navigation";
 import {
   alternatePreference,
   getLogoPreference,
-  logoPreferenceChangedEvent,
 } from "../../../services/logoPreference";
 
 const useLogoStyles = createUseStyles({
   imgDesktop: {
-    width: '160px',
-    height: '40px',
-    backgroundSize: '160px 40px',
+    width: '140px',
+    height: '35px',
+    backgroundSize: '140px 35px',
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'center',
     filter: 'brightness(1.15)',
@@ -21,10 +20,10 @@ const useLogoStyles = createUseStyles({
     },
   },
   imgMobile: {
-    width: '92px',
-    height: '23px',
+    width: '118px',
+    height: '30px',
     display: 'block',
-    backgroundSize: '92px 23px',
+    backgroundSize: '118px 30px',
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'center',
     filter: 'brightness(1.15)',
@@ -37,7 +36,7 @@ const useLogoStyles = createUseStyles({
     alignItems: 'center',
   },
   col: {
-    maxWidth: '180px',
+    maxWidth: '190px',
     display: 'flex',
     alignItems: 'center',
     height: '40px',
@@ -67,14 +66,7 @@ const Logo = () => {
   const [logoPreference, setLogoPreference] = useState('default');
 
   useEffect(() => {
-    const updateLogoPreference = () => setLogoPreference(getLogoPreference());
-    updateLogoPreference();
-    window.addEventListener(logoPreferenceChangedEvent, updateLogoPreference);
-    window.addEventListener('storage', updateLogoPreference);
-    return () => {
-      window.removeEventListener(logoPreferenceChangedEvent, updateLogoPreference);
-      window.removeEventListener('storage', updateLogoPreference);
-    };
+    setLogoPreference(getLogoPreference());
   }, []);
 
   const alternateLogo = logoPreference === alternatePreference;

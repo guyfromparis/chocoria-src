@@ -3,7 +3,7 @@
     padding-left: 4px;
     padding-right: 4px;
     cursor: pointer;
-    color: #242424;
+    color: var(--theme-chat-list-text, #ffeee2);
     /*border-bottom: 1px solid #e0e0e0;*/
 }
 
