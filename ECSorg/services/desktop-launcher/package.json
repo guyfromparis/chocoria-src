@@ -1,0 +1,15 @@
+{
+  "name": "chocoria-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows x64 desktop launcher for the Chocoria website",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win-x64": "electron-packager . \"Chocoria Launcher\" --platform=win32 --arch=x64 --out=release --overwrite --prune=true --icon=launcher-icon.ico"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.7.0"
+  }
+}

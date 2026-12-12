@@ -993,6 +993,7 @@ public class UsersService : ServiceBase, IService
         if (!Enum.IsDefined(gender))
             throw new ArgumentException(nameof(gender) + " is invalid: " + gender);
         
+        var starterPlaceId = 0L;
         var result = await InTransaction(async _ =>
         {
             // Confirm still doesn't exist
@@ -1089,6 +1090,7 @@ public class UsersService : ServiceBase, IService
 
             using var assets = ServiceProvider.GetOrCreate<AssetsService>(this);
             var starterPlace = await assets.CreateStarterPlace(userId, username);
+            starterPlaceId = starterPlace.placeId;
             using var games = ServiceProvider.GetOrCreate<GamesService>(this);
             await games.CreateUniverse(starterPlace.placeId);
 
@@ -1097,6 +1099,11 @@ public class UsersService : ServiceBase, IService
                 userId = userId,
             };
         });
+        using (var assets = ServiceProvider.GetOrCreate<AssetsService>())
+        {
+            assets.RenderAsset(starterPlaceId, Models.Assets.Type.Place);
+        }
+
         // Render outside transaction to prevent deadlock/unnecessary locks
 #if !DEBUG
         if (!string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Development", StringComparison.OrdinalIgnoreCase))

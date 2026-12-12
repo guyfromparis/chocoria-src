@@ -1082,11 +1082,13 @@ public class AssetsService : ServiceBase, IService
     public async Task<CreatePlaceResponse> CreateStarterPlace(long userId, string username)
     {
         return await CreatePlaceInternal(userId, CreatorType.User, userId, $"{username}'s Place",
-            "This is your very first Roblox creation. Check it out, then make it your own with Roblox Studio!", true);
+            "This is your very first Roblox creation. Check it out, then make it your own with Roblox Studio!", true,
+            disableRender: true);
     }
 
     private async Task<CreatePlaceResponse> CreatePlaceInternal(long creatorId, CreatorType creatorType,
-        long creatorUserId, string name, string? description, bool bypassUploadContentFeatureCheck)
+        long creatorUserId, string name, string? description, bool bypassUploadContentFeatureCheck,
+        bool disableRender = false)
     {
         var basePlateLocation = Configuration.PublicDirectory + "/Baseplate.rbxl";
         await using var basePlateFile = new FileStream(basePlateLocation, FileMode.Open, FileAccess.Read,
@@ -1094,7 +1096,7 @@ public class AssetsService : ServiceBase, IService
             default, FileOptions.Asynchronous);
         var place = await CreateAsset(name, description, creatorUserId, creatorType, creatorId, basePlateFile,
             Type.Place, Genre.All, ModerationStatus.ReviewApproved, DateTime.UtcNow, DateTime.UtcNow,
-            bypassUploadContentFeatureCheck: bypassUploadContentFeatureCheck);
+            bypassUploadContentFeatureCheck: bypassUploadContentFeatureCheck, disableRender: disableRender);
         return new()
         {
             placeId = place.assetId,

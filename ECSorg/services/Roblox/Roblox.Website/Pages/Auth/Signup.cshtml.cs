@@ -24,6 +24,23 @@ public enum SignupMethod
     Direct
 }
 
+internal static class SignupPolicy
+{
+    public static bool DirectSignupEnabled =>
+        string.Equals(
+            Environment.GetEnvironmentVariable("Signup__AllowDirectSignup"),
+            "true",
+            StringComparison.OrdinalIgnoreCase) ||
+        (string.Equals(
+             Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+             "Development",
+             StringComparison.OrdinalIgnoreCase) &&
+         string.Equals(
+             Environment.GetEnvironmentVariable("Development__AllowDirectSignup"),
+             "true",
+             StringComparison.OrdinalIgnoreCase));
+}
+
 public class Signup : RobloxPageModel
 {
     private readonly DiscordOAuthService discordOAuth;
@@ -63,9 +80,7 @@ public class Signup : RobloxPageModel
                 query);
         }
     }
-    public bool directSignupEnabled =>
-        string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Development", StringComparison.OrdinalIgnoreCase) &&
-        string.Equals(Environment.GetEnvironmentVariable("Development__AllowDirectSignup"), "true", StringComparison.OrdinalIgnoreCase);
+    public bool directSignupEnabled => SignupPolicy.DirectSignupEnabled;
 
     private void FeatureCheck()
     {
@@ -233,7 +248,7 @@ public class Signup : RobloxPageModel
         }
         else if (directSignupEnabled)
         {
-            Writer.Info(LogGroup.SignUp, "Direct local development ");
+            Writer.Info(LogGroup.SignUp, "Direct signup");
             method = SignupMethod.Direct;
             redlockKey = "SignUpWithoutApplicationOrInvite:v1:" + username.ToLowerInvariant();
         }

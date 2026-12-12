@@ -70,6 +70,7 @@ services:
       Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-http://roblox.localhost:8080}
       Development__AutoApproveApplications: ${LOCAL_AUTO_APPROVE_APPLICATIONS:-true}
       Development__AllowDirectSignup: ${LOCAL_DIRECT_SIGNUP:-true}
+      Signup__AllowDirectSignup: ${DIRECT_SIGNUP_ENABLED:-false}
       AssetValidation__BaseUrl: http://asset-validation:4300
       AssetValidation__Authorization: ${ASSET_VALIDATION_AUTHORIZATION:-local-asset-token}
       Render__BaseUrl: ws://game-server:3189
