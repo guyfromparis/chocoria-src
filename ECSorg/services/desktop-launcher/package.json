@@ -1,15 +1,39 @@
 {
   "name": "chocoria-launcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Windows x64 desktop launcher for the Chocoria website",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "build:win-x64": "electron-packager . \"Chocoria Launcher\" --platform=win32 --arch=x64 --out=release --overwrite --prune=true --icon=launcher-icon.ico"
+    "build:win-x64": "node prepare-icon.cjs && cross-env ELECTRON_BUILDER_COMPRESSION_LEVEL=1 electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.chocoria.launcher",
+    "productName": "Chocoria Launcher",
+    "compression": "normal",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "package.json",
+      "generated-icons/launcher-icon.png"
+    ],
+    "win": {
+      "icon": "generated-icons/launcher-icon.png",
+      "target": [
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "Chocoria-Launcher-${version}-win-x64.${ext}"
+    }
   },
   "devDependencies": {
-    "@electron/packager": "^20.3.1",
-    "electron": "^45.7.0"
+    "cross-env": "^10.1.0",
+    "electron-builder": "^26.18.0",
+    "electron": "^45.7.0",
+    "sharp": "^0.34.5"
   }
 }

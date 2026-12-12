@@ -43,7 +43,7 @@ function createWindow() {
     minHeight: 600,
     backgroundColor: "#f2f4f5",
     title: "Chocoria Launcher",
-    icon: path.join(__dirname, "launcher-icon.ico"),
+    icon: path.join(__dirname, "generated-icons", "launcher-icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
       partition: "persist:chocoria",
