@@ -5,14 +5,14 @@ const DiscordRPC = require("discord-rpc");
 const appName = "Chocoria Launcher";
 const sessionPartition = "persist:chocoria";
 const discordApplicationId = "1580563889912025160";
-const siteUrl = "https://choc.cc.cd/";
-const homeUrl = "https://choc.cc.cd/home";
+const siteUrl = "https://saku.dpdns.org/";
+const homeUrl = "https://saku.dpdns.org/home";
 app.setName(appName);
 app.setAppUserModelId("com.chocoria.launcher");
 app.setPath("userData", path.join(app.getPath("appData"), appName));
 
 const trustedHosts = new Set([
-  "choc.cc.cd",
+  "saku.dpdns.org",
   "discord.com",
   "www.discord.com",
   "discordapp.com",
@@ -131,7 +131,7 @@ app.whenReady().then(() => {
   persistentSession = session.fromPartition(sessionPartition);
   persistentSession.cookies.on("changed", (_event, cookie) => {
     if (cookie.name !== ".ROBLOSECURITY" ||
-        cookie.domain.replace(/^\./, "") !== "choc.cc.cd") {
+        cookie.domain.replace(/^\./, "") !== "saku.dpdns.org") {
       return;
     }
 

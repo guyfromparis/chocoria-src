@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { createUseStyles } from "react-jss";
 import NavigationStore from "../../../stores/navigation";
-import { alternatePreference, getLogoPreference } from "../../../services/logoPreference";
+import {
+  alternatePreference,
+  getLogoPreference,
+  logoPreferenceChangedEvent,
+} from "../../../services/logoPreference";
 
 const useLogoStyles = createUseStyles({
   imgDesktop: {
-    width: '118px',
-    height: '30px',
-    backgroundSize: '118px 30px',
+    width: '160px',
+    height: '40px',
+    backgroundSize: '160px 40px',
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'center',
     filter: 'brightness(1.15)',
@@ -50,8 +54,8 @@ const useLogoStyles = createUseStyles({
     textAlign: 'center',
   },
   collapsedSidebarLogo: {
-    width: '30px',
-    height: '30px',
+    width: '40px',
+    height: '40px',
     backgroundSize: 'contain',
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'center',
@@ -63,12 +67,20 @@ const Logo = () => {
   const [logoPreference, setLogoPreference] = useState('default');
 
   useEffect(() => {
-    setLogoPreference(getLogoPreference());
+    const updateLogoPreference = () => setLogoPreference(getLogoPreference());
+    updateLogoPreference();
+    window.addEventListener(logoPreferenceChangedEvent, updateLogoPreference);
+    window.addEventListener('storage', updateLogoPreference);
+    return () => {
+      window.removeEventListener(logoPreferenceChangedEvent, updateLogoPreference);
+      window.removeEventListener('storage', updateLogoPreference);
+    };
   }, []);
 
   const alternateLogo = logoPreference === alternatePreference;
   const fullLogo = alternateLogo ? '/img/roblox_logo2.svg' : '/img/roblox_logo.svg';
   const compactLogo = alternateLogo ? '/img/logo_R.png' : '/img/logo_r.svg';
+  const isCollapsed = !navStore.isSidebarOpen;
 
   return <div className={`${s.col} col-2 col-lg-2`}>
     <div
@@ -85,11 +97,14 @@ const Logo = () => {
         }
       }}
     />
-    <div className={s.imgDesktop} style={{ backgroundImage: `url(${fullLogo})` }}></div>
+    <div
+      className={`${s.imgDesktop} ${isCollapsed ? s.collapsedSidebarLogo : ''}`}
+      style={{ backgroundImage: `url(${isCollapsed ? compactLogo : fullLogo})` }}
+    ></div>
     <div className={s.imgMobileWrapper}>
       <div
-        className={`${s.imgMobile} ${navStore.isSidebarOpen ? '' : s.collapsedSidebarLogo}`}
-        style={{ backgroundImage: `url(${navStore.isSidebarOpen ? fullLogo : compactLogo})` }}
+        className={`${s.imgMobile} ${isCollapsed ? s.collapsedSidebarLogo : ''}`}
+        style={{ backgroundImage: `url(${isCollapsed ? compactLogo : fullLogo})` }}
       ></div>
     </div>
   </div>

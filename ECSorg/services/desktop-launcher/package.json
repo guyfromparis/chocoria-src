@@ -1,6 +1,6 @@
 {
   "name": "chocoria-launcher",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "description": "Windows x64 desktop launcher for the Chocoria website",
   "main": "main.cjs",
@@ -22,6 +22,7 @@
       "generated-icons/launcher-icon.png"
     ],
     "win": {
+      "executableName": "Chocoria Launcher",
       "icon": "generated-icons/launcher-icon.png",
       "target": [
         "portable"

@@ -4,6 +4,7 @@ import {memo, useEffect, useReducer, useRef, useState} from "react";
 import {getMessages, markAsRead, sendMessage, startOneToOneConversation} from "../../../services/chat";
 import dayjs from "dayjs";
 import authentication from "../../../stores/authentication";
+import getFlag from "../../../lib/getFlag";
 const useSignalCoreForRealTimeChat = getFlag('useSignalCoreForRealTimeChat', false);
 const ChatInputMemo = memo(props => <ChatInput {...props} />);
 /**
@@ -90,7 +91,6 @@ const GenerateLayoutFromMessageHistory = (chat) => {
 import historyStyles from './conversationEntry.module.css';
 import entryStyles from './chatEntry.module.css';
 import PlayerHeadshot from "../../playerHeadshot";
-import getFlag from "../../../lib/getFlag";
 import ChatInput from "./chatInput";
 const ChatHistory = props => {
   const auth = authentication.useContainer();

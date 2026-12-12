@@ -66,6 +66,7 @@ const AccountInfo = props => {
   const [discordAccount, setDiscordAccount] = useState(null);
   const [discordSettingsError, setDiscordSettingsError] = useState(null);
   const [discordStatusMessage, setDiscordStatusMessage] = useState(null);
+  const [logoPreference, updateLogoPreference] = useState(getLogoPreference);
 
   const cardStyles = useCardStyles();
   const discordStyles = useDiscordStyles();
@@ -268,9 +269,10 @@ const AccountInfo = props => {
               <input className={'form-control ' + s.select + ' ' + s.disabled} value='Original Roblox Logos' readOnly={true} type='text'></input>
             </div>
             <div className='col ps-0 pe-0'>
-              <select className={'form-control ' + s.select} value={getLogoPreference()} onChange={(ev) => {
-                setLogoPreference(ev.currentTarget.value);
-                window.location.reload();
+              <select className={'form-control ' + s.select} value={logoPreference} onChange={(ev) => {
+                const preference = ev.currentTarget.value;
+                setLogoPreference(preference);
+                updateLogoPreference(preference);
               }}>
                 <option value={defaultPreference}>Disabled</option>
                 <option value={alternatePreference}>Enabled</option>
