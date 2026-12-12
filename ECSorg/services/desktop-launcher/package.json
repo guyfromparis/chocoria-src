@@ -1,6 +1,6 @@
 {
   "name": "chocoria-launcher",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "Windows x64 desktop launcher for the Chocoria website",
   "main": "main.cjs",

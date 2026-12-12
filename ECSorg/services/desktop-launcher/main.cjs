@@ -5,7 +5,8 @@ const DiscordRPC = require("discord-rpc");
 const appName = "Chocoria Launcher";
 const sessionPartition = "persist:chocoria";
 const discordApplicationId = "1580563889912025160";
-const siteUrl = "https://choc.cc.cd";
+const siteUrl = "https://choc.cc.cd/";
+const homeUrl = "https://choc.cc.cd/home";
 app.setName(appName);
 app.setAppUserModelId("com.chocoria.launcher");
 app.setPath("userData", path.join(app.getPath("appData"), appName));
@@ -98,19 +99,25 @@ function createWindow() {
     return { action: "deny" };
   });
 
-  window.loadURL(siteUrl).catch((error) => {
-    console.error("Could not load Chocoria.", error);
+  persistentSession.cookies.get({ url: siteUrl, name: ".ROBLOSECURITY" }).then((cookies) => {
+    return window.loadURL(cookies.length > 0 ? homeUrl : siteUrl);
+  }).catch((error) => {
+    console.error("Could not restore the saved Chocoria session.", error);
+    return window.loadURL(siteUrl).catch((loadError) => {
+      console.error("Could not load Chocoria.", loadError);
+    });
   });
 }
 
 let canQuit = false;
 let flushingCookies = false;
+let persistentSession;
 app.on("before-quit", (event) => {
   if (canQuit) return;
   event.preventDefault();
   if (flushingCookies) return;
   flushingCookies = true;
-  session.fromPartition(sessionPartition).cookies.flushStore().then(() => {
+  persistentSession.cookies.flushStore().then(() => {
     canQuit = true;
     app.quit();
   }).catch((error) => {
@@ -121,6 +128,17 @@ app.on("before-quit", (event) => {
 });
 
 app.whenReady().then(() => {
+  persistentSession = session.fromPartition(sessionPartition);
+  persistentSession.cookies.on("changed", (_event, cookie) => {
+    if (cookie.name !== ".ROBLOSECURITY" ||
+        cookie.domain.replace(/^\./, "") !== "choc.cc.cd") {
+      return;
+    }
+
+    persistentSession.cookies.flushStore().catch((error) => {
+      console.error("Could not save the Chocoria login session.", error);
+    });
+  });
   createWindow();
   startDiscordPresence();
   app.on("activate", () => {

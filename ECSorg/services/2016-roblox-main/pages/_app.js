@@ -117,16 +117,16 @@ function RobloxApp({ Component, pageProps }) {
       <LoginModalStore.Provider>
         <NavigationStore.Provider>
           <Navbar/>
+          <GlobalAlert />
+          <MainWrapper>
+            {getFlag('clientSideRenderingEnabled', false) ? <NextNProgress options={{showSpinner: false}} color='#fff' height={2} /> : null}
+            <ThumbnailStore.Provider>
+              <Component {...pageProps} />
+              <Chat />
+            </ThumbnailStore.Provider>
+          </MainWrapper>
         </NavigationStore.Provider>
       </LoginModalStore.Provider>
-      <GlobalAlert />
-      <MainWrapper>
-        {getFlag('clientSideRenderingEnabled', false) ? <NextNProgress options={{showSpinner: false}} color='#fff' height={2} /> : null}
-        <ThumbnailStore.Provider>
-          <Component {...pageProps} />
-          <Chat />
-        </ThumbnailStore.Provider>
-      </MainWrapper>
       <Footer/>
     </AuthenticationStore.Provider>
   </div>

@@ -33,24 +33,21 @@ const useLogoStyles = createUseStyles({
     alignItems: 'center',
   },
   col: {
-    maxWidth: '140px',
+    maxWidth: '180px',
     display: 'flex',
     alignItems: 'center',
     height: '40px',
     gap: '10px',
   },
   openSideNavMobile: {
-    display: 'none',
-    '@media(max-width: 1300px)': {
-      display: 'block',
-      height: '30px',
-      width: '30px',
-      cursor: 'pointer',
-      position: 'relative',
-      flex: '0 0 30px',
-      lineHeight: '30px',
-      textAlign: 'center',
-    },
+    display: 'block',
+    height: '30px',
+    width: '30px',
+    cursor: 'pointer',
+    position: 'relative',
+    flex: '0 0 30px',
+    lineHeight: '30px',
+    textAlign: 'center',
   },
   collapsedSidebarLogo: {
     width: '30px',
@@ -74,9 +71,20 @@ const Logo = () => {
   const compactLogo = alternateLogo ? '/img/logo_R.png' : '/img/logo_r.svg';
 
   return <div className={`${s.col} col-2 col-lg-2`}>
-    <div className={`${s.openSideNavMobile} icon-nav-menu`} onClick={() => {
-      navStore.setIsSidebarOpen(!navStore.isSidebarOpen);
-    }}></div>
+    <div
+      className={`${s.openSideNavMobile} icon-nav-menu`}
+      role='button'
+      tabIndex={0}
+      aria-label='Toggle navigation sidebar'
+      aria-expanded={navStore.isSidebarOpen}
+      onClick={() => navStore.setIsSidebarOpen(!navStore.isSidebarOpen)}
+      onKeyDown={event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          navStore.setIsSidebarOpen(!navStore.isSidebarOpen);
+        }
+      }}
+    />
     <div className={s.imgDesktop} style={{ backgroundImage: `url(${fullLogo})` }}></div>
     <div className={s.imgMobileWrapper}>
       <div

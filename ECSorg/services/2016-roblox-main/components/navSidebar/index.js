@@ -94,27 +94,15 @@ const NavSideBar = props => {
   const mainNavBarRef = props.mainNavBarRef;
   const [events, setEvents] = useState([]);
   const [eventLoadError, setEventLoadError] = useState(false);
-  const [dimensions, setDimensions] = useState({
-    height: window.innerHeight,
-    width: window.innerWidth
-  })
   const s = useNavSideBarStyles();
   useEffect(() => {
     request('GET', '/apisite/events/v1')
       .then(response => setEvents(response.data))
       .catch(() => setEventLoadError(true));
   }, []);
-  useEffect(() => {
-    window.addEventListener('resize', () => {
-      setDimensions({
-        height: window.innerHeight,
-        width: window.innerWidth
-      });
-    });
-  }, []);
   const paddingTop = mainNavBarRef.current && mainNavBarRef.current.clientHeight + 'px' || 0;
 
-  if (navStore.isSidebarOpen === false && dimensions.width <= 1300) {
+  if (!navStore.isSidebarOpen) {
     return null;
   }
 

@@ -32,6 +32,9 @@ const AuthenticationStore = createContainer(() => {
       setIsPending(false);
     }).catch(e => {
       setIsPending(false);
+      if (window.location.pathname === '/home') {
+        window.location.replace('/index.html');
+      }
     });
   }, []);
 
