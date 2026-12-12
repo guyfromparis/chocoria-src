@@ -144,18 +144,10 @@ namespace Roblox.Services
             var query = $"INSERT INTO {tableName} ({string.Join(",", columnList)}) VALUES ({string.Join(",", columnList.Select(c => ":" + c))}) RETURNING "+keyName;
             var result = await db.ExecuteReaderAsync(query, obj);
             await result.ReadAsync();
-            long id;
-            try
-            {
-                id = result.GetInt64(0);
-                if (id == 0)
-                    throw new Exception("No ID in returned sql");
-            }
-            catch (InvalidCastException)
-            {
-                // uses guid
-                id = 0;
-            }
+            var returnedId = result.GetValue(0);
+            var id = returnedId is Guid ? 0 : Convert.ToInt64(returnedId);
+            if (id == 0 && returnedId is not Guid)
+                throw new Exception("No ID in returned sql");
             
             await result.CloseAsync();
             return id;
