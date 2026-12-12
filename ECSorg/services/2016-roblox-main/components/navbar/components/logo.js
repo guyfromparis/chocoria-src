@@ -20,10 +20,10 @@ const useLogoStyles = createUseStyles({
     },
   },
   imgMobile: {
-    width: '118px',
-    height: '30px',
+    width: '112px',
+    height: '28px',
     display: 'block',
-    backgroundSize: '118px 30px',
+    backgroundSize: '112px 28px',
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'center',
     filter: 'brightness(1.15)',
@@ -36,11 +36,11 @@ const useLogoStyles = createUseStyles({
     alignItems: 'center',
   },
   col: {
-    maxWidth: '190px',
+    maxWidth: 'none',
     display: 'flex',
     alignItems: 'center',
     height: '40px',
-    gap: '10px',
+    gap: '0',
   },
   openSideNavMobile: {
     display: 'block',
@@ -74,7 +74,7 @@ const Logo = () => {
   const compactLogo = alternateLogo ? '/img/logo_R.png' : '/img/logo_r.svg';
   const isCollapsed = !navStore.isSidebarOpen;
 
-  return <div className={`${s.col} col-2 col-lg-2`}>
+  return <div className={`${s.col} col-5 col-lg-3`}>
     <div
       className={`${s.openSideNavMobile} icon-nav-menu`}
       role='button'

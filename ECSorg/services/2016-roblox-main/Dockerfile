@@ -4,6 +4,7 @@ COPY 2016-roblox-main/package*.json ./
 RUN npm ci
 
 FROM dependencies AS build
+ENV CIRCLE_NODE_TOTAL=2
 COPY 2016-roblox-main/ ./
 COPY Pages/robux.html ./public/robux-content.html
 COPY Pages/develop.html ./public/develop-content.html
