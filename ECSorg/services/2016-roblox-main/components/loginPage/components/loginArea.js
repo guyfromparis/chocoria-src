@@ -183,7 +183,7 @@ const LoginArea = props => {
                         <ActionButton disabled={locked} label='Sign In' className={buttonStyles.continueButton} onClick={onLoginClick}></ActionButton>
                     </div>
                 </div>
-                <div className='mt-3'>
+                <div className='mt-4'>
                     <a className={s.discordLoginButton} href='/auth/discord?handler=BeginLogin'>
                         Sign in with Discord
                     </a>

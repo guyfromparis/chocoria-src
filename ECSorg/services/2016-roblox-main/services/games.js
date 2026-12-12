@@ -42,15 +42,15 @@ export const uploadGameThumbnail = ({ universeId, file }) => {
 
 export const launchGame = async ({ placeId }) => {
   const result = await request('GET', getBaseUrl() + '/game/get-join-script?placeId=' + encodeURIComponent(placeId));
-  const toClick = result.data.joinUrl;
-  const aTag = document.createElement('a');
-  aTag.setAttribute('href', result.data.prefix + '' + result.data.joinScriptUrl);
-  document.body.appendChild(aTag);
-  aTag.click();
-  // delay before deletion is required on some browsers, not sure why
-  setTimeout(() => {
-    aTag.remove();
-  }, 1000);
+  if (typeof window.chocoriaLauncher?.launchGame !== 'function') {
+    throw new Error('Open this game from Chocoria Launcher with the 2016 player installed.');
+  }
+
+  await window.chocoriaLauncher.launchGame({
+    authenticationUrl: result.data.authenticationUrl,
+    authenticationTicket: result.data.authenticationTicket,
+    joinScriptUrl: result.data.joinScriptUrl,
+  });
 }
 
 export const multiGetPlaceDetails = ({ placeIds }) => {

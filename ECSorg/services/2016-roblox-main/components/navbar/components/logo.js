@@ -40,7 +40,7 @@ const useLogoStyles = createUseStyles({
     display: 'flex',
     alignItems: 'center',
     height: '40px',
-    gap: '0',
+    gap: '16px',
   },
   openSideNavMobile: {
     display: 'block',
@@ -51,6 +51,9 @@ const useLogoStyles = createUseStyles({
     flex: '0 0 30px',
     lineHeight: '30px',
     textAlign: 'center',
+    '@media(min-width: 992px)': {
+      display: 'none',
+    },
   },
   collapsedSidebarLogo: {
     width: '40px',

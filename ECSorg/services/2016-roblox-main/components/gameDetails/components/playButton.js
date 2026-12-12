@@ -29,7 +29,7 @@ const PlayButton = props => {
   const s = useStyles();
   const buttonStyles = useButtonStyles();
   const onClick = e => {
-    if (getFlag('launchUsingEsURI', false)) {
+    if (window.chocoriaLauncher || getFlag('launchUsingEsURI', false)) {
       e && e.preventDefault && e.preventDefault();
       if (!auth.isAuthenticated) {
         window.location.href = '/Login';

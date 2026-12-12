@@ -537,16 +537,6 @@ public class GameServerService : ServiceBase
             return await GetServerForPlaceV2(placeId);
         }
         
-        if (true)
-        {
-            var job = CreateGameServerTicket(placeId, "127.0.0.1:53640");
-            return new()
-            {
-                status = JoinStatus.Joining,
-                job = job,
-            };
-        }
-
         foreach (var entry in Configuration.GameServerIpAddresses)
         {
             var data = entry.ip.Split(":");

@@ -116,7 +116,7 @@ const LoggedInArea = props => {
           <p className={s.text} title={authStore.tix.toLocaleString()}>
             <Link href='/My/Money.aspx'>
               <a>
-                <span className='icon-nav-tix'/>
+                <img src='/img/img-tickets.png' width='16' height='16' alt='Tickets'/>
               </a>
             </Link>
           </p>

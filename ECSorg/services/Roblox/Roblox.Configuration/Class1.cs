@@ -64,5 +64,6 @@ public static class Configuration
         }
     }
 
-    public static string GameServerDomain => "gameserver.com"; // set to your game server's domain
+    public static string GameServerDomain =>
+        Environment.GetEnvironmentVariable("GAME_SERVER_DOMAIN") ?? "gameserver.com";
 }

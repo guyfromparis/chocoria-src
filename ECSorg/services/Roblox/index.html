@@ -440,6 +440,12 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         margin: 0 0 8px;
         text-align: center;
     }
+    .discord-signup-button-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+    }
     .discord-signup-button {
         align-items: center;
         background-color: #5865f2;
@@ -503,14 +509,16 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
 
     <div class="signup-container ng-scope" ng-controller="SignupController">
         <div class="discord-signup-actions">
-            <a class="discord-signup-button" href="/auth/discord?handler=Begin&amp;returnTo=index" id="discord-signup-button">
-                <img src="/assets/discord-icon.png" alt=""/>
-                <span>Continue with Discord</span>
-            </a>
-            <a class="discord-signup-button" href="/auth/discord?handler=BeginLogin&amp;returnTo=index" id="discord-login-button">
-                <img src="/assets/discord-icon.png" alt=""/>
-                <span>Sign in with Discord</span>
-            </a>
+            <div class="discord-signup-button-group">
+                <a class="discord-signup-button" href="/auth/discord?handler=Begin&amp;returnTo=index" id="discord-signup-button">
+                    <img src="/assets/discord-icon.png" alt=""/>
+                    <span>Continue with Discord</span>
+                </a>
+                <a class="discord-signup-button" href="/auth/discord?handler=BeginLogin&amp;returnTo=index" id="discord-login-button">
+                    <img src="/assets/discord-icon.png" alt=""/>
+                    <span>Sign in with Discord</span>
+                </a>
+            </div>
             <p class="discord-signup-status text-danger" id="discord-login-status" role="status" aria-live="polite"></p>
             <p class="discord-signup-status" id="discord-signup-status" role="status" aria-live="polite">
                 Connect Discord to continue creating an account.

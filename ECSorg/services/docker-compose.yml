@@ -83,9 +83,10 @@ services:
       Directories__XmlTemplates: /app/templates/
       Directories__JsonData: /app/json/
       Directories__AdminBundle: /app/admin/
-      GameServerAuthorization: ${GAME_SERVER_AUTHORIZATION:-local-game-server-token}
+      GameServerAuthorization: ${RENDER_AUTHORIZATION:-local-render-token}
       BotAuthorization: ${BOT_AUTHORIZATION:-local-bot-token}
       RccAuthorization: ${RCC_AUTHORIZATION:-local-rcc-token}
+      GAME_SERVER_DOMAIN: ${GAME_SERVER_DOMAIN:-gameserver.com}
       OwnerUserId: ${OWNER_USER_ID:-1}
       Discord__ClientId: ${DISCORD_CLIENT_ID:-}
       Discord__ClientSecret: ${DISCORD_CLIENT_SECRET:-}
@@ -127,6 +128,7 @@ services:
     ports:
       - "127.0.0.1:3040:3040"
       - "127.0.0.1:3189:3189"
+      - "53640-53649:53640-53649/tcp"
     restart: unless-stopped
 
   frontend:
