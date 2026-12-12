@@ -309,38 +309,6 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         line-height: 1.2;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
     }
-    .discord-login-actions {
-        clear: both;
-        margin: -5px 15px 8px;
-        text-align: right;
-    }
-    .discord-login-button {
-        align-items: center;
-        background-color: #5865f2;
-        border-radius: 4px;
-        color: #fff !important;
-        display: inline-flex;
-        font-weight: 600;
-        gap: 8px;
-        min-height: 38px;
-        padding: 6px 12px;
-        text-decoration: none !important;
-    }
-    .discord-login-button:hover,
-    .discord-login-button:focus {
-        background-color: #4752c4;
-        color: #fff !important;
-    }
-    .discord-login-button img {
-        filter: brightness(0) invert(1);
-        height: 20px;
-        width: 20px;
-    }
-    @media (max-width: 767px) {
-        .discord-login-actions {
-            text-align: left;
-        }
-    }
     @media (max-width: 767px) {
         #game-credits {
             left: 16px;
@@ -383,12 +351,6 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         <a id="HeaderForgotPassword" class="navbar-link" href="/auth/password-reset">Forgot Username/Password?</a>
         <input id="ReturnUrl" name="ReturnUrl" type="hidden" value="" autocomplete="off">
     </form>
-    <div class="discord-login-actions">
-        <a class="discord-login-button" href="/auth/discord?handler=BeginLogin&amp;returnTo=index">
-            <img src="/assets/discord-icon.png" alt=""/>
-            <span>Sign in with Discord</span>
-        </a>
-    </div>
     <div id="LoginError" class="text-danger" role="status" aria-live="polite"></div>
 </div>
         </div>
@@ -545,6 +507,11 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
                 <img src="/assets/discord-icon.png" alt=""/>
                 <span>Continue with Discord</span>
             </a>
+            <a class="discord-signup-button" href="/auth/discord?handler=BeginLogin&amp;returnTo=index" id="discord-login-button">
+                <img src="/assets/discord-icon.png" alt=""/>
+                <span>Sign in with Discord</span>
+            </a>
+            <p class="discord-signup-status text-danger" id="discord-login-status" role="status" aria-live="polite"></p>
             <p class="discord-signup-status" id="discord-signup-status" role="status" aria-live="polite">
                 Connect Discord to continue creating an account.
             </p>
@@ -950,7 +917,7 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
         };
         var error = new URLSearchParams(window.location.search).get("discordError");
         if (error && loginErrorMessages[error]) {
-            document.getElementById("LoginError").textContent = loginErrorMessages[error];
+            document.getElementById("discord-login-status").textContent = loginErrorMessages[error];
         } else if (error && errorMessages[error]) {
             status.textContent = errorMessages[error];
         }
