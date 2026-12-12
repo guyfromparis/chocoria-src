@@ -1,8 +1,9 @@
 const { app, BrowserWindow, shell } = require("electron");
 const path = require("node:path");
 
+const appName = "Chocoria Launcher";
 const siteUrl = "https://choc.cc.cd";
-app.setName("Chocoria Launcher");
+app.setName(appName);
 app.setAppUserModelId("com.chocoria.launcher");
 
 const trustedHosts = new Set([
@@ -42,7 +43,7 @@ function createWindow() {
     minWidth: 800,
     minHeight: 600,
     backgroundColor: "#f2f4f5",
-    title: "Chocoria Launcher",
+    title: appName,
     icon: path.join(__dirname, "generated-icons", "launcher-icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
@@ -52,6 +53,11 @@ function createWindow() {
       sandbox: true,
       devTools: false,
     },
+  });
+
+  window.webContents.on("page-title-updated", (event) => {
+    event.preventDefault();
+    window.setTitle(appName);
   });
 
   window.webContents.on("will-navigate", (event, url) => {
