@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createUseStyles } from "react-jss";
 import { login } from "../../../services/auth";
 import useButtonStyles from "../../../styles/buttonStyles";
@@ -23,6 +23,19 @@ const useStyles = createUseStyles({
     },
     signInButtonWrapper: {
         float: 'right',
+    },
+    discordLoginButton: {
+        display: 'inline-block',
+        padding: '8px 12px',
+        borderRadius: '4px',
+        background: '#5865f2',
+        color: '#fff',
+        fontWeight: 600,
+        textDecoration: 'none',
+        '&:hover': {
+            background: '#4752c4',
+            color: '#fff',
+        },
     },
     loginWrapper: {
         maxWidth: '325px',
@@ -68,6 +81,25 @@ const LoginArea = props => {
     const [locked, setLocked] = useState(false);
     const [feedback, setFeedback] = useState(null);
     const [showCookieTutorial, setShowCookieTutorial] = useState(false);
+
+    useEffect(() => {
+        const error = new URLSearchParams(window.location.search).get('discordError');
+        const messages = {
+            cancelled: 'Discord sign-in was cancelled.',
+            account_locked: 'This account is locked. Please contact customer support.',
+            invalid_state: 'Discord sign-in expired. Please try again.',
+            link_login_required: 'Sign in with your security cookie before linking Discord.',
+            link_session_expired: 'Your Chocoria session expired during linking. Sign in and try again.',
+            login_disabled: 'Login is disabled at this time.',
+            not_configured: 'Discord sign-in is not configured yet.',
+            not_linked: 'Link Discord from Account Settings after signing in with your security cookie.',
+            rate_limited: 'Too many login attempts. Please wait a few seconds.',
+            provider_error: 'Discord sign-in failed. Please try again.',
+        };
+        if (error && messages[error]) {
+            setFeedback(messages[error]);
+        }
+    }, []);
 
     const onLoginClick = e => {
         setFeedback(null);
@@ -150,6 +182,11 @@ const LoginArea = props => {
                     <div className={s.signInButtonWrapper}>
                         <ActionButton disabled={locked} label='Sign In' className={buttonStyles.continueButton} onClick={onLoginClick}></ActionButton>
                     </div>
+                </div>
+                <div className='mt-3'>
+                    <a className={s.discordLoginButton} href='/auth/discord?handler=BeginLogin'>
+                        Sign in with Discord
+                    </a>
                 </div>
             </div>
         </div>

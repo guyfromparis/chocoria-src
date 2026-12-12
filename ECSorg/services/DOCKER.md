@@ -28,6 +28,8 @@ For local account setup, the Compose stack enables development-only application 
 
 New account creation requires Discord OAuth (`identify` scope). No server membership is checked, and a Discord account can be linked to only one site account. Create an application in the Discord Developer Portal, add `http://roblox.localhost:8080/auth/discord?handler=Callback` as its OAuth2 redirect URI for local use, and set `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` in the ignored `.env` file. Keep the client secret private. For this public site, register `https://choc.cc.cd/auth/discord?handler=Callback` in Discord and set `DISCORD_REDIRECT_URI` to that exact URL in `.env`, then restart the website. The bot token is not used for signup.
 
+To enable Discord sign-in for an existing account, sign in with its current security cookie, open Account Settings, and connect Discord there. After linking, the login page's “Sign in with Discord” button can create a site session for that account. Discord cannot be used to sign into an account until it has been linked.
+
 In GitHub Codespaces, use the forwarded HTTPS address for port 8080 as the callback: `https://<CODESPACE_NAME>-8080.app.github.dev/auth/discord?handler=Callback`. Register that exact URL in the Discord Developer Portal and set the same value as `DISCORD_REDIRECT_URI`. Ensure the forwarded port is accessible to the browser performing signup; each Codespace has its own hostname.
 
 To inspect startup or migration errors, run `docker compose logs -f migrate website frontend proxy`. Stop the services with `docker compose down`; this keeps the named volumes. `docker compose down -v` also deletes database and uploaded data.

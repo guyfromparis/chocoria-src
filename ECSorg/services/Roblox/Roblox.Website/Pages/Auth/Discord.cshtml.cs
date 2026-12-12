@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using Npgsql;
+using Roblox.Models.Users;
 using Roblox.Services;
+using Roblox.Services.App.FeatureFlags;
+using Roblox.Services.Exceptions;
 using Roblox.Website.WebsiteServices;
 
 namespace Roblox.Website.Pages.Auth;
@@ -51,15 +55,38 @@ public class Discord : RobloxPageModel
         }
 
         var returnUrl = BuildSignupReturnUrl(applicationId, inviteId, returnTo);
-        Response.Cookies.Delete(
-            DiscordOAuthService.SignupCookieName,
+        Response.Cookies.Delete(DiscordOAuthService.SignupCookieName,
             DiscordOAuthService.CreateSignupCookieOptions(Request));
-        var authorizationUrl = discordOAuth.CreateAuthorizationUrl(returnUrl, out var protectedState);
-        Response.Cookies.Append(
-            DiscordOAuthService.StateCookieName,
-            protectedState,
-            DiscordOAuthService.CreateStateCookieOptions(Request));
-        return Redirect(authorizationUrl);
+        return BeginFlow(DiscordOAuthService.SignupPurpose, returnUrl, null);
+    }
+
+    public IActionResult OnGetBeginLogin()
+    {
+        try
+        {
+            FeatureFlags.FeatureCheck(FeatureFlag.LoginEnabled);
+        }
+        catch (RobloxException)
+        {
+            return Redirect("/login?discordError=login_disabled");
+        }
+
+        if (userSession != null)
+            return Redirect("/home");
+        if (!discordOAuth.IsConfigured)
+            return Redirect("/login?discordError=not_configured");
+        return BeginFlow(DiscordOAuthService.LoginPurpose, "/home", null);
+    }
+
+    public async Task<IActionResult> OnGetBeginLink()
+    {
+        if (userSession == null)
+            return Redirect("/login?discordError=link_login_required");
+        if (!discordOAuth.IsConfigured)
+            return Redirect("/My/Account.aspx?discordError=not_configured");
+        if (await services.users.GetDiscordAccount(userSession.userId) != null)
+            return Redirect("/My/Account.aspx?discordError=already_connected");
+        return BeginFlow(DiscordOAuthService.LinkPurpose, "/My/Account.aspx", userSession.userId);
     }
 
     public async Task<IActionResult> OnGetCallback(
@@ -68,47 +95,173 @@ public class Discord : RobloxPageModel
         string? error,
         CancellationToken cancellationToken)
     {
-        var returnUrl = discordOAuth.ValidateState(Request.Cookies[DiscordOAuthService.StateCookieName], state);
+        var flow = discordOAuth.ValidateState(Request.Cookies[DiscordOAuthService.StateCookieName], state);
         Response.Cookies.Delete(
             DiscordOAuthService.StateCookieName,
             DiscordOAuthService.CreateStateCookieOptions(Request));
 
-        if (returnUrl == null)
+        if (flow == null)
             return Redirect("/auth/signup?discordError=invalid_state");
 
         if (!string.IsNullOrEmpty(error))
-            return Redirect(AddSignupError(returnUrl, "cancelled"));
+            return Redirect(GetFlowErrorUrl(flow, "cancelled"));
 
         if (string.IsNullOrWhiteSpace(code))
-            return Redirect(AddSignupError(returnUrl, "provider_error"));
+            return Redirect(GetFlowErrorUrl(flow, "provider_error"));
 
         try
         {
             var identity = await discordOAuth.ExchangeCodeForDiscordUser(code, cancellationToken);
-            if (await services.users.IsDiscordAccountLinked(identity.Id))
-                return Redirect(AddSignupError(returnUrl, "already_linked"));
-
-            Response.Cookies.Append(
-                DiscordOAuthService.SignupCookieName,
-                discordOAuth.ProtectSignupProof(identity),
-                DiscordOAuthService.CreateSignupCookieOptions(Request));
-            return LocalRedirect(returnUrl);
+            return flow.Purpose switch
+            {
+                DiscordOAuthService.SignupPurpose => await CompleteSignup(identity, flow),
+                DiscordOAuthService.LoginPurpose => await CompleteLogin(identity, flow),
+                DiscordOAuthService.LinkPurpose => await CompleteLink(identity, flow),
+                _ => Redirect("/auth/signup?discordError=invalid_state"),
+            };
         }
         catch (HttpRequestException exception)
         {
             logger.LogError(exception, "Discord OAuth request failed.");
-            return Redirect(AddSignupError(returnUrl, "provider_error"));
+            return Redirect(GetFlowErrorUrl(flow, "provider_error"));
         }
         catch (System.Text.Json.JsonException exception)
         {
             logger.LogError(exception, "Discord OAuth returned an invalid response.");
-            return Redirect(AddSignupError(returnUrl, "provider_error"));
+            return Redirect(GetFlowErrorUrl(flow, "provider_error"));
         }
         catch (InvalidOperationException exception)
         {
             logger.LogError(exception, "Discord OAuth configuration or response is invalid.");
-            return Redirect(AddSignupError(returnUrl, "provider_error"));
+            return Redirect(GetFlowErrorUrl(flow, "provider_error"));
         }
+    }
+
+    private IActionResult BeginFlow(string purpose, string returnUrl, long? userId)
+    {
+        Response.Cookies.Delete(
+            DiscordOAuthService.StateCookieName,
+            DiscordOAuthService.CreateStateCookieOptions(Request));
+        var authorizationUrl = discordOAuth.CreateAuthorizationUrl(
+            purpose,
+            returnUrl,
+            userId,
+            out var protectedState);
+        Response.Cookies.Append(
+            DiscordOAuthService.StateCookieName,
+            protectedState,
+            DiscordOAuthService.CreateStateCookieOptions(Request));
+        return Redirect(authorizationUrl);
+    }
+
+    private async Task<IActionResult> CompleteSignup(
+        DiscordUserIdentity identity,
+        DiscordOAuthFlow flow)
+    {
+        if (await services.users.IsDiscordAccountLinked(identity.Id))
+            return Redirect(GetFlowErrorUrl(flow, "already_linked"));
+
+        Response.Cookies.Append(
+            DiscordOAuthService.SignupCookieName,
+            discordOAuth.ProtectSignupProof(identity),
+            DiscordOAuthService.CreateSignupCookieOptions(Request));
+        return LocalRedirect(flow.ReturnUrl);
+    }
+
+    private async Task<IActionResult> CompleteLogin(
+        DiscordUserIdentity identity,
+        DiscordOAuthFlow flow)
+    {
+        try
+        {
+            FeatureFlags.FeatureCheck(FeatureFlag.LoginEnabled);
+        }
+        catch (RobloxException)
+        {
+            return Redirect(GetFlowErrorUrl(flow, "login_disabled"));
+        }
+
+        if (!await services.cooldown.TryCooldownCheck(
+                "LoginAttemptV1:" + hashedIp,
+                TimeSpan.FromSeconds(5)))
+        {
+            return Redirect(GetFlowErrorUrl(flow, "rate_limited"));
+        }
+        var userId = await services.users.GetUserIdFromDiscord(identity.Id);
+        if (userId == null)
+            return Redirect(GetFlowErrorUrl(flow, "not_linked"));
+        var user = await services.users.GetUserById(userId.Value);
+        if (user.accountStatus == AccountStatus.MustValidateEmail)
+            return Redirect(GetFlowErrorUrl(flow, "account_locked"));
+
+        await CreateSessionAndSetCookie(userId.Value);
+        return LocalRedirect(flow.ReturnUrl);
+    }
+
+    private async Task<IActionResult> CompleteLink(
+        DiscordUserIdentity identity,
+        DiscordOAuthFlow flow)
+    {
+        if (flow.UserId == null || userSession?.userId != flow.UserId)
+            return Redirect("/login?discordError=link_session_expired");
+        if (await services.users.GetDiscordAccount(flow.UserId.Value) != null)
+            return Redirect(GetFlowErrorUrl(flow, "already_connected"));
+        if (await services.users.IsDiscordAccountLinked(identity.Id))
+            return Redirect(GetFlowErrorUrl(flow, "already_linked"));
+
+        try
+        {
+            var linked = await services.users.LinkDiscordAccount(
+                flow.UserId.Value,
+                identity.Id,
+                identity.Username,
+                identity.GlobalName,
+                identity.AvatarHash);
+            if (!linked)
+                return Redirect(GetFlowErrorUrl(flow, "already_connected"));
+        }
+        catch (PostgresException exception) when (
+            exception.SqlState == PostgresErrorCodes.UniqueViolation &&
+            exception.ConstraintName == "user_discord_user_id_unique")
+        {
+            return Redirect(GetFlowErrorUrl(flow, "already_linked"));
+        }
+
+        return LocalRedirect(QueryHelpers.AddQueryString(flow.ReturnUrl, "discordLinked", "1"));
+    }
+
+    private async Task CreateSessionAndSetCookie(long userId)
+    {
+        var sessionId = await services.users.CreateSession(userId);
+        var sessionCookie = Roblox.Website.Middleware.SessionMiddleware.CreateJwt(
+            new Middleware.JwtEntry
+            {
+                sessionId = sessionId,
+                createdAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            });
+        Response.Cookies.Append(
+            Middleware.SessionMiddleware.CookieName,
+            sessionCookie,
+            new CookieOptions
+            {
+                Secure = Request.IsHttps || !string.Equals(
+                    Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                    "Development",
+                    StringComparison.OrdinalIgnoreCase),
+                Expires = DateTimeOffset.UtcNow.AddDays(364),
+                HttpOnly = true,
+                IsEssential = true,
+                Path = "/",
+                SameSite = SameSiteMode.Lax,
+            });
+    }
+
+    private static string GetFlowErrorUrl(DiscordOAuthFlow flow, string error)
+    {
+        var returnUrl = flow.Purpose == DiscordOAuthService.LoginPurpose
+            ? "/login"
+            : flow.ReturnUrl;
+        return QueryHelpers.AddQueryString(returnUrl, "discordError", error);
     }
 
     private static string BuildSignupReturnUrl(string? applicationId, string? inviteId, string? returnTo)
@@ -131,8 +284,4 @@ public class Discord : RobloxPageModel
             : QueryHelpers.AddQueryString("/auth/signup", query);
     }
 
-    private static string AddSignupError(string returnUrl, string error)
-    {
-        return QueryHelpers.AddQueryString(returnUrl, "discordError", error);
-    }
 }

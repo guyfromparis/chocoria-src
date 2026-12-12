@@ -1,10 +1,14 @@
-const { app, BrowserWindow, shell } = require("electron");
+const { app, BrowserWindow, session, shell } = require("electron");
 const path = require("node:path");
+const DiscordRPC = require("discord-rpc");
 
 const appName = "Chocoria Launcher";
+const sessionPartition = "persist:chocoria";
+const discordApplicationId = "1580563889912025160";
 const siteUrl = "https://choc.cc.cd";
 app.setName(appName);
 app.setAppUserModelId("com.chocoria.launcher");
+app.setPath("userData", path.join(app.getPath("appData"), appName));
 
 const trustedHosts = new Set([
   "choc.cc.cd",
@@ -36,6 +40,23 @@ function openExternalUrl(value) {
   }
 }
 
+function startDiscordPresence() {
+  DiscordRPC.register(discordApplicationId);
+  const rpc = new DiscordRPC.Client({ transport: "ipc" });
+  rpc.once("ready", () => {
+    rpc.setActivity({
+      details: "Browsing Chocoria",
+      state: "Using Chocoria Launcher",
+      instance: false,
+    }).catch((error) => {
+      console.error("Could not set Discord activity.", error);
+    });
+  });
+  rpc.login({ clientId: discordApplicationId }).catch((error) => {
+    console.error("Could not connect to Discord Rich Presence.", error);
+  });
+}
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
@@ -47,7 +68,7 @@ function createWindow() {
     icon: path.join(__dirname, "generated-icons", "launcher-icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
-      partition: "persist:chocoria",
+      partition: sessionPartition,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -82,8 +103,26 @@ function createWindow() {
   });
 }
 
+let canQuit = false;
+let flushingCookies = false;
+app.on("before-quit", (event) => {
+  if (canQuit) return;
+  event.preventDefault();
+  if (flushingCookies) return;
+  flushingCookies = true;
+  session.fromPartition(sessionPartition).cookies.flushStore().then(() => {
+    canQuit = true;
+    app.quit();
+  }).catch((error) => {
+    console.error("Could not save the launcher session.", error);
+    canQuit = true;
+    app.quit();
+  });
+});
+
 app.whenReady().then(() => {
   createWindow();
+  startDiscordPresence();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

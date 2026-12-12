@@ -13,7 +13,8 @@ const useNavSideBarStyles = createUseStyles({
     zIndex: 999,
   },
   card: {
-    width: '175px',
+    boxSizing: 'border-box',
+    width: '195px',
     background: 'var(--theme-sidebar-bg, #883619)',
     color: 'var(--theme-sidebar-text, #ffeee2)',
     height: '100vh',

@@ -65,6 +65,7 @@ const AccountInfo = props => {
   const descRef = useRef(null);
   const [discordAccount, setDiscordAccount] = useState(null);
   const [discordSettingsError, setDiscordSettingsError] = useState(null);
+  const [discordStatusMessage, setDiscordStatusMessage] = useState(null);
 
   const cardStyles = useCardStyles();
   const discordStyles = useDiscordStyles();
@@ -72,6 +73,25 @@ const AccountInfo = props => {
 
   useEffect(() => {
     let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const linkErrors = {
+      already_connected: 'A Discord account is already linked to this Chocoria account.',
+      already_linked: 'That Discord account is linked to another Chocoria account.',
+      cancelled: 'Discord linking was cancelled.',
+      invalid_state: 'Discord linking expired. Please try again.',
+      link_login_required: 'Sign in with your Chocoria security cookie before linking Discord.',
+      link_session_expired: 'Your Chocoria session changed during Discord linking. Please try again.',
+      not_configured: 'Discord linking is not configured yet.',
+      provider_error: 'Discord linking failed. Please try again.',
+    };
+    const discordError = params.get('discordError');
+    const discordLinked = params.get('discordLinked');
+    if (discordError && linkErrors[discordError]) {
+      setDiscordSettingsError(linkErrors[discordError]);
+    } else if (discordLinked === '1') {
+      setDiscordStatusMessage('Discord account linked successfully.');
+    }
+
     getDiscordAccount().then(account => {
       if (active) setDiscordAccount(account);
     }).catch(() => {
@@ -117,7 +137,12 @@ const AccountInfo = props => {
         {!discordAccount ? (
           !discordSettingsError &&           <p className='mb-0'>Loading Discord settings...</p>
         ) : !discordAccount.linked ? (
-          <p className='mb-0'>No Discord account is linked to this account.</p>
+          <>
+            <p className='mb-2'>No Discord account is linked to this account.</p>
+            <a className='btn btn-primary btn-sm' href='/auth/discord?handler=BeginLink'>
+              Connect Discord
+            </a>
+          </>
         ) : <>
           <div className={discordStyles.identityRow}>
             {discordAccount.avatarUrl &&
@@ -152,6 +177,7 @@ const AccountInfo = props => {
             </label>
           </div>
         </>}
+        {discordStatusMessage && <p className='text-success mt-2 mb-0' role='status'>{discordStatusMessage}</p>}
       </div>
     </div>
     <div className='col-12 mt-2'>

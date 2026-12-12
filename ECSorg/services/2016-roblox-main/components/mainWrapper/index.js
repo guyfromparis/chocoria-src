@@ -1,4 +1,5 @@
 import { createUseStyles } from "react-jss"
+import AuthenticationStore from "../../stores/authentication";
 
 const useStyles = createUseStyles({
   main: {
@@ -6,12 +7,18 @@ const useStyles = createUseStyles({
     boxSizing: 'border-box',
     paddingTop: '56px',
     paddingBottom: '48px',
+  },
+  desktopSidebarOffset: {
+    '@media(min-width: 1301px)': {
+      paddingLeft: '195px',
+    },
   }
 })
 
 const MainWrapper = ({ children }) => {
   const s = useStyles();
-  return <div className={s.main}>
+  const authStore = AuthenticationStore.useContainer();
+  return <div className={`${s.main} ${authStore.isAuthenticated ? s.desktopSidebarOffset : ''}`}>
     {children}
   </div>
 }

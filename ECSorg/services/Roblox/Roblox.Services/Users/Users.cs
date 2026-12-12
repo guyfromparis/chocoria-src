@@ -58,6 +58,35 @@ public class UsersService : ServiceBase, IService
         return existingUser != null;
     }
 
+    public async Task<long?> GetUserIdFromDiscord(string discordUserId)
+    {
+        return await db.QuerySingleOrDefaultAsync<long?>(
+            "SELECT id FROM \"user\" WHERE discord_user_id = :discord_user_id",
+            new { discord_user_id = discordUserId });
+    }
+
+    public async Task<bool> LinkDiscordAccount(
+        long userId,
+        string discordUserId,
+        string discordUsername,
+        string? discordGlobalName,
+        string? discordAvatarHash)
+    {
+        var rowsUpdated = await db.ExecuteAsync(
+            "UPDATE \"user\" SET discord_user_id = :discord_user_id, discord_username = :discord_username, " +
+            "discord_global_name = :discord_global_name, discord_avatar_hash = :discord_avatar_hash " +
+            "WHERE id = :user_id AND discord_user_id IS NULL",
+            new
+            {
+                user_id = userId,
+                discord_user_id = discordUserId,
+                discord_username = discordUsername,
+                discord_global_name = discordGlobalName,
+                discord_avatar_hash = discordAvatarHash,
+            });
+        return rowsUpdated > 0;
+    }
+
     public async Task<DiscordAccountEntry?> GetDiscordAccount(long userId)
     {
         return await db.QuerySingleOrDefaultAsync<DiscordAccountEntry>(

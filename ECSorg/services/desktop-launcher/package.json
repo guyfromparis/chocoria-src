@@ -1,6 +1,6 @@
 {
   "name": "chocoria-launcher",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Windows x64 desktop launcher for the Chocoria website",
   "main": "main.cjs",
@@ -12,6 +12,7 @@
     "appId": "com.chocoria.launcher",
     "productName": "Chocoria Launcher",
     "compression": "normal",
+    "npmRebuild": false,
     "directories": {
       "output": "release"
     },
@@ -32,8 +33,11 @@
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
-    "electron-builder": "^26.18.0",
     "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "sharp": "^0.34.5"
+  },
+  "dependencies": {
+    "discord-rpc": "^4.0.1"
   }
 }

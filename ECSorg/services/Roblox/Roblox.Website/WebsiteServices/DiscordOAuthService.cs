@@ -13,6 +13,9 @@ public sealed class DiscordOAuthService
 {
     public const string StateCookieName = "discord-oauth-state";
     public const string SignupCookieName = "discord-signup-proof";
+    public const string SignupPurpose = "signup";
+    public const string LoginPurpose = "login";
+    public const string LinkPurpose = "link";
     private static readonly TimeSpan StateLifetime = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan SignupProofLifetime = TimeSpan.FromMinutes(15);
 
@@ -55,15 +58,23 @@ public sealed class DiscordOAuthService
         }
     }
 
-    public string CreateAuthorizationUrl(string returnUrl, out string protectedState)
+    public string CreateAuthorizationUrl(
+        string purpose,
+        string returnUrl,
+        long? userId,
+        out string protectedState)
     {
         if (!IsConfigured)
             throw new InvalidOperationException("Discord OAuth is not configured.");
+        if (!IsValidFlow(purpose, returnUrl, userId))
+            throw new ArgumentException("Invalid Discord OAuth flow.", nameof(returnUrl));
 
         var state = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         protectedState = protector.Protect(JsonSerializer.Serialize(new OAuthState(
             state,
+            purpose,
             returnUrl,
+            userId,
             DateTimeOffset.UtcNow.Add(StateLifetime).ToUnixTimeSeconds())));
 
         return QueryHelpers.AddQueryString("https://discord.com/oauth2/authorize", new Dictionary<string, string?>
@@ -76,7 +87,7 @@ public sealed class DiscordOAuthService
         });
     }
 
-    public string? ValidateState(string? protectedState, string? returnedState)
+    public DiscordOAuthFlow? ValidateState(string? protectedState, string? returnedState)
     {
         if (string.IsNullOrEmpty(protectedState) || string.IsNullOrEmpty(returnedState))
             return null;
@@ -87,12 +98,12 @@ public sealed class DiscordOAuthService
             if (state == null ||
                 state.ExpiresAt < DateTimeOffset.UtcNow.ToUnixTimeSeconds() ||
                 !FixedTimeEquals(state.State, returnedState) ||
-                !IsSignupReturnUrl(state.ReturnUrl))
+                !IsValidFlow(state.Purpose, state.ReturnUrl, state.UserId))
             {
                 return null;
             }
 
-            return state.ReturnUrl;
+            return new DiscordOAuthFlow(state.Purpose, state.ReturnUrl, state.UserId);
         }
         catch (CryptographicException)
         {
@@ -227,6 +238,15 @@ public sealed class DiscordOAuthService
         returnUrl == "/auth/signup" ||
         returnUrl.StartsWith("/auth/signup?", StringComparison.Ordinal);
 
+    private static bool IsValidFlow(string purpose, string returnUrl, long? userId) =>
+        purpose switch
+        {
+            SignupPurpose => userId == null && IsSignupReturnUrl(returnUrl),
+            LoginPurpose => userId == null && returnUrl == "/login",
+            LinkPurpose => userId > 0 && returnUrl == "/My/Account.aspx",
+            _ => false,
+        };
+
     private static bool IsDiscordUserId(string? value) =>
         !string.IsNullOrEmpty(value) &&
         value.Length is >= 1 and <= 24 &&
@@ -244,7 +264,12 @@ public sealed class DiscordOAuthService
          (identity.AvatarHash.Length <= 128 &&
           identity.AvatarHash.All(character => char.IsLetterOrDigit(character) || character is '_' or '-')));
 
-    private sealed record OAuthState(string State, string ReturnUrl, long ExpiresAt);
+    private sealed record OAuthState(
+        string State,
+        string Purpose,
+        string ReturnUrl,
+        long? UserId,
+        long ExpiresAt);
     private sealed record SignupProof(DiscordUserIdentity Identity, long ExpiresAt);
 
     private sealed class OAuthToken
@@ -271,6 +296,8 @@ public sealed class DiscordOAuthService
         public string? AvatarHash { get; set; }
     }
 }
+
+public sealed record DiscordOAuthFlow(string Purpose, string ReturnUrl, long? UserId);
 
 public sealed record DiscordUserIdentity(
     string Id,

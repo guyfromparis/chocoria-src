@@ -1,7 +1,6 @@
 import React, {useEffect} from "react";
 import { createUseStyles } from "react-jss";
 import getFlag from "../../lib/getFlag";
-import AuthenticationStore from "../../stores/authentication";
 import GamesPageStore from "../../stores/gamesPage";
 import AdBanner from "../ad/adBanner";
 import Selector from "../selector";
@@ -9,11 +8,6 @@ import {getQueryParams} from "../../lib/getQueryParams";
 import GamesList from './components/games';
 
 const useStyles = createUseStyles({
-  authContainer: {
-    '@media(min-width: 1300px)': {
-      marginLeft: '180px',
-    }
-  },
   selectorSort: {
     width: '200px',
     float: 'left',
@@ -29,7 +23,6 @@ const useStyles = createUseStyles({
 const Games = props => {
   const query = getQueryParams();
   const store = GamesPageStore.useContainer();
-  const auth = AuthenticationStore.useContainer();
   const s = useStyles();
   const showGenre = getFlag('gameGenreFilterSupported', false) && !query.keyword;
   const showSortDropdown = getFlag('gameCustomSortDropdown', false) && !query.keyword;
@@ -45,7 +38,7 @@ const Games = props => {
   }, [store.genreFilter]);
 
   // if (!store.sorts || !store.games || !store.icons) return null;
-  return <div className={'row ' + (auth.isAuthenticated ? s.authContainer : '')}>
+  return <div className='row'>
     <div className='col-12'>
       <AdBanner context='gamesPage'/>
     </div>

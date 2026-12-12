@@ -8,6 +8,8 @@ const useLogoStyles = createUseStyles({
     width: '118px',
     height: '30px',
     backgroundSize: '118px 30px',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'center',
     filter: 'brightness(1.15)',
     display: 'none',
     '@media(min-width: 1301px)': {
@@ -19,26 +21,35 @@ const useLogoStyles = createUseStyles({
     height: '23px',
     display: 'block',
     backgroundSize: '92px 23px',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'center',
     filter: 'brightness(1.15)',
     '@media(min-width: 1301px)': {
       display: 'none',
     },
   },
   imgMobileWrapper: {
-    marginLeft: '40px',
+    display: 'flex',
+    alignItems: 'center',
   },
   col: {
     maxWidth: '140px',
+    display: 'flex',
+    alignItems: 'center',
+    height: '40px',
+    gap: '10px',
   },
   openSideNavMobile: {
     display: 'none',
     '@media(max-width: 1300px)': {
       display: 'block',
-      float: 'left',
       height: '30px',
       width: '30px',
       cursor: 'pointer',
       position: 'relative',
+      flex: '0 0 30px',
+      lineHeight: '30px',
+      textAlign: 'center',
     },
   },
   collapsedSidebarLogo: {

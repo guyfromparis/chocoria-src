@@ -1,4 +1,5 @@
 import { createUseStyles } from "react-jss";
+import AuthenticationStore from "../../stores/authentication";
 
 const useFooterStyles = createUseStyles({
   text: {
@@ -18,6 +19,11 @@ const useFooterStyles = createUseStyles({
   footer: {
     background: '#ffffff',
   },
+  desktopSidebarOffset: {
+    '@media(min-width: 1301px)': {
+      marginLeft: '195px',
+    },
+  },
   footerContainer: {
     paddingTop: '5px',
     paddingBottom: '20px',
@@ -34,7 +40,8 @@ const footerLinks = {
 
 const Footer = props => {
   const s = useFooterStyles();
-  return <footer className={s.footer}>
+  const authStore = AuthenticationStore.useContainer();
+  return <footer className={`${s.footer} ${authStore.isAuthenticated ? s.desktopSidebarOffset : ''}`}>
     <div className={'container mt-4 mb-0 ' + s.footerContainer}>
       <div className='row'>
         {
