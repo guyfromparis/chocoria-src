@@ -1,4 +1,5 @@
 import { createUseStyles } from "react-jss"
+import { useRouter } from "next/router";
 import AuthenticationStore from "../../stores/authentication";
 
 const useStyles = createUseStyles({
@@ -18,7 +19,9 @@ const useStyles = createUseStyles({
 const MainWrapper = ({ children }) => {
   const s = useStyles();
   const authStore = AuthenticationStore.useContainer();
-  return <div className={`${s.main} ${authStore.isAuthenticated ? s.desktopSidebarOffset : ''}`}>
+  const router = useRouter();
+  const shouldOffsetForSidebar = authStore.isAuthenticated && !router.pathname.startsWith('/catalog');
+  return <div className={`${s.main} ${shouldOffsetForSidebar ? s.desktopSidebarOffset : ''}`}>
     {children}
   </div>
 }
